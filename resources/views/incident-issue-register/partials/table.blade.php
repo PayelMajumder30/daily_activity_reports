@@ -16,7 +16,8 @@
                 <th>Call Generation Time</th>
                 <th>Call Attend Time</th>
                 <th>Call Closing Time</th>
-                <th>Remarks</th>
+                <th>Complaint received from User</th>
+                <th>Remarks of Service Engineer</th>
                 <th>Status</th>
             </tr>
 
@@ -79,7 +80,11 @@
                     <td>{{ $incident->call_generated_at?->format('d-m-Y H:i:s') ?? '-' }}</td>                                           
                     <td>{{ $incident->call_attended_at?->format('d-m-Y H:i:s') ?? '-' }}</td>                                           
                     <td>{{ $incident->call_closed_at?->format('d-m-Y H:i:s') ?? '-' }}</td>                                           
-                    <td>{{ \Illuminate\Support\Str::limit(strip_tags($incident->remarks), 50) }}</td>                                           
+                    <td>{{ \Illuminate\Support\Str::limit(strip_tags($incident->remarks), 50) }}</td>    
+                    {{-- Engineer Remarks --}}
+                    <td>
+                        {{ \Illuminate\Support\Str::limit(strip_tags($incident->engineer_remarks ?? ''), 50) ?: 'N/A' }}
+                    </td>                                       
                     <td>
                         @if($incident->status == 'Open')
                             <button type="button" class="btn btn-sm btn-danger incident-status-btn" data-id="{{ $incident->id }}" data-status="Open">                                                                                                         

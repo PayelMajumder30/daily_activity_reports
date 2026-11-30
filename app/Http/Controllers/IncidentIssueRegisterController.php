@@ -5,11 +5,13 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Models\{AssetIssueRegister, IncidentIssueRegister, IssueCategory, User};
+use App\Exports\IncidentIssueRegisterExport;
+use Maatwebsite\Excel\Facades\Excel;
 
 
 class IncidentIssueRegisterController extends Controller
 {
-    /**
+     /**
      * Incident Issue Register index.
      */
 
@@ -474,6 +476,7 @@ class IncidentIssueRegisterController extends Controller
                 'status'    => $incident->status,
                 'category'  => $incident->category?->title ?? 'N/A',
                 'remarks'   => $incident->remarks,
+                'engineer_remarks' => $incident->engineer_remarks,
                 'tag_no'    => $incident->assetIssueRegister?->assetInventory?->tag_no ?? 'N/A',                                    
                 'serial_no' => $incident->assetIssueRegister?->assetInventory?->serial_no ?? 'N/A',                                   
                 'asset_model' =>
@@ -519,7 +522,7 @@ class IncidentIssueRegisterController extends Controller
         }
 
         $incident->update([
-            'remarks'   => $request->remarks,
+            'engineer_remarks'   => $request->remarks,
             'status'    => 'Attend',
             'call_attended_at' => now(),
         ]);
@@ -566,7 +569,7 @@ class IncidentIssueRegisterController extends Controller
         }
 
         $incident->update([
-            'remarks'   => $request->remarks,
+            'engineer_remarks'   => $request->remarks,
             'status'    => 'Close',
             'call_closed_at' => now(),
         ]);
@@ -687,6 +690,7 @@ class IncidentIssueRegisterController extends Controller
             $engineerQuery->whereIn('station_id', $stationIds );
         }
 
+
         $engineer = $engineerQuery->first();
 
         if (!$engineer) {
@@ -737,5 +741,20 @@ class IncidentIssueRegisterController extends Controller
             'message'   => 'Assigned engineer changed successfully.',
             'engineer'  => $engineer->name,
         ]);
+    }
+
+    /**
+     * export incidents.
+     */
+    public function export($status)
+    {
+        // Allow only valid incident statuses
+        if (!in_array($status, ['Open', 'Attend', 'Close'])) {
+            abort(404);
+        }
+
+        $fileName = 'Incident_' . $status . '_' . now()->format('d-m-Y_H-i-s') . '.xlsx';
+        return Excel::download(new IncidentIssueRegisterExport($status), $fileName);       
+        
     }
 }

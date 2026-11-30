@@ -20,7 +20,7 @@ class CheckUserStatus
         if(Auth::check() && Auth::user()->status == 0){
             Auth::logout();
 
-            $request->session()->validate();
+            $request->session()->invalidate();
             $request->session()->regenerateToken();
 
             return redirect()->route('login')->withErrors(['name' => 'Your account has been deactivated. Please contact the administrator.',]);

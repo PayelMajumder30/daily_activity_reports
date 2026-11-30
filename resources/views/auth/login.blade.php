@@ -21,6 +21,11 @@
                 <div class="card-header text-center bg-primary text-white">
                     <h4>IT Management Information System</h4>
                 </div>
+                @if(session('status'))
+                    <div class="alert alert-success">
+                        {{ session('status') }}
+                    </div>
+                @endif
 
                 <div class="card-body">
 
@@ -49,6 +54,13 @@
                         <button type="submit" class="btn btn-primary w-100">
                             Login
                         </button>
+
+                        <div class="text-center mt-3">
+                            <a href="{{ route('password.request') }}"
+                            class="text-decoration-none">
+                                Forgot Password?
+                            </a>
+                        </div>
 
                     </form>
 

@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\{DashboardController, UploadController, ComplaintController, UploaderController, UserConfigurationController, ConfigureController, EventLogController,
                             SettingController, AssetInventoryController, IssueRegController, CustodianController, AssetIssueRegisterController, AssetRetainedController, UserPermissionController,
                             IncidentIssueRegisterController};
+use App\Http\Controllers\Auth\ForgetPasswordController;
 
 // Route::get('/', function () {
 //     return view('welcome');
@@ -13,6 +14,13 @@ use App\Http\Controllers\{DashboardController, UploadController, ComplaintContro
 Route::get('/', function () {
     return redirect()->route('login');
 });
+
+Route::get('/forgot-password', function () {
+    return view('auth.forgot-password');
+})->middleware('guest')->name('password.request');
+
+Route::post('/forgot-password/change', [ForgetPasswordController::class, 'update'])->middleware('throttle:5,1')->name('password.change');
+    
 Route::middleware(['auth', 'prevent-back-history', 'user.status'])->group(function() {
 
     // For management
@@ -221,7 +229,8 @@ Route::middleware(['auth', 'prevent-back-history', 'user.status'])->group(functi
     // Old Asset Replacement Entry
     Route::get('/asset-replacement/old-entry', [AssetInventoryController::class, 'oldReplacementEntry'])->name('asset-replacement.old-entry');
     Route::post('/asset-replacement/old-entry/store', [AssetInventoryController::class, 'storeOldReplacementEntry'])->name('asset-replacement.old-entry.store');
-        
+    Route::post('/asset-replacement/old-entry/bulk-store', [AssetInventoryController::class, 'storeBulkOldReplacementEntry'])->name('asset-replacement.old-entry.bulk-store');
+       
 
     // asset register
     Route::prefix('issue-register')->name('issue-register.')->group(function() {
@@ -254,7 +263,7 @@ Route::middleware(['auth', 'prevent-back-history', 'user.status'])->group(functi
     });
 
     // Incident issue register
-    Route::prefix('incident_issue_register')->name('incident_issue_register.')->group(function(){
+    Route::prefix('incident-issue-register')->name('incident_issue_register.')->group(function(){
         Route::get('/', [IncidentIssueRegisterController::class, 'index'])->name('index');
         Route::get('/create', [IncidentIssueRegisterController::class, 'create'])->name('create');
         Route::post('/store', [IncidentIssueRegisterController::class, 'store'])->name('store');
@@ -264,6 +273,7 @@ Route::middleware(['auth', 'prevent-back-history', 'user.status'])->group(functi
         Route::post('/{id}/attend', [IncidentIssueRegisterController::class, 'attend'])->name('attend');
         Route::post('/{id}/close', [IncidentIssueRegisterController::class, 'close'])->name('close');
         Route::post('/{id}/change-engineer', [IncidentIssueRegisterController::class, 'changeEngineer'])->name('changeEngineer');
+        Route::get('/export/{status}', [IncidentIssueRegisterController::class, 'export'])->name('export');
     });
 
     // Asset retained

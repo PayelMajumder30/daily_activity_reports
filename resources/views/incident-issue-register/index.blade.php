@@ -45,7 +45,6 @@
                    
                     <i class="fas fa-plus"></i>
                     Add Incident
-
                 </a>
 
             @endif
@@ -59,42 +58,30 @@
             <ul class="nav nav-tabs" id="incidentTabs">
 
                 <li class="nav-item">
-
                     <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#openTab">                                                   
                         Open
-
                         <span class="badge bg-danger">
                             {{ $openIncidents->count() }}
                         </span>
-
                     </button>
-
                 </li>
 
                 <li class="nav-item">
-
                     <button class="nav-link" data-bs-toggle="tab" data-bs-target="#attendTab">                                                    
                         Attended
-
                         <span class="badge bg-warning">
                             {{ $attendIncidents->count() }}
                         </span>
-
                     </button>
-
                 </li>
 
                 <li class="nav-item">
-
                     <button class="nav-link" data-bs-toggle="tab" data-bs-target="#closeTab">
                         Closed
-
                         <span class="badge bg-success">
                             {{ $closeIncidents->count() }}
                         </span>
-
                     </button>
-
                 </li>
 
             </ul>
@@ -104,7 +91,19 @@
 
                 {{-- OPEN --}}
 
-                <div class="tab-pane fade show active" id="openTab">                    
+                <div class="tab-pane fade show active" id="openTab">   
+                    
+                     {{-- OPEN --}}
+                    @if(in_array(auth()->user()->role, [0, 1]))
+                    <div class="d-flex justify-content-end mb-3">
+                        <a href="{{ route('incident_issue_register.export', 'Open') }}"
+                        class="btn btn-success btn-sm">
+                            <i class="fas fa-file-excel"></i>
+                            Export Open Incidents
+                        </a>
+                    </div>
+                    @endif
+
                     @include(
                         'incident-issue-register.partials.table',
                         [
@@ -118,8 +117,15 @@
 
                 {{-- ATTEND --}}
 
-                <div class="tab-pane fade" id="attendTab">                    
-
+                <div class="tab-pane fade" id="attendTab">     
+                    @if(in_array(auth()->user()->role, [0, 1]))               
+                    <div class="d-flex justify-content-end mb-3">
+                        <a href="{{ route('incident_issue_register.export', 'Attend') }}" class="btn btn-success btn-sm">                     
+                            <i class="fas fa-file-excel"></i>
+                            Export Attended Incidents
+                        </a>
+                    </div>
+                    @endif
                     @include(
                         'incident-issue-register.partials.table',
                         [
@@ -135,6 +141,14 @@
 
                 <div class="tab-pane fade" id="closeTab">                    
 
+                    @if(in_array(auth()->user()->role, [0, 1]))  
+                    <div class="d-flex justify-content-end mb-3">
+                        <a href="{{ route('incident_issue_register.export', 'Close') }}" class="btn btn-success btn-sm">                       
+                            <i class="fas fa-file-excel"></i>
+                            Export Closed Incidents
+                        </a>
+                    </div>
+                    @endif
                     @include(
                         'incident-issue-register.partials.table',
                         [
@@ -231,12 +245,31 @@
 
                     <div class="mb-3">
 
-                        <label class="form-label">
-                            Issue Details / Remarks
+                        <label class="form-label fw-bold">
+                            Complaint received from User
+                            <span class="badge bg-secondary ms-2">Read Only</span>
                         </label>
 
-                        <textarea id="modal_remarks" class="form-control" rows="5" readonly></textarea>
-                                                            
+                        <textarea id="modal_remarks" class="form-control bg-light text-muted" rows="4" readonly style="cursor: not-allowed; resize: none;"
+                        placeholder="Original remarks provided by Call Coordinator"></textarea>
+                            
+                        <small class="text-muted">
+                            <i class="fas fa-info-circle"></i>
+                            Original remarks provided during call generation. Cannot be modified.
+                        </small>                               
+                    </div>
+
+                    <div class="mb-3">
+
+                        <label class="form-label fw-bold">
+                            Remarks of Service Engineer <span class="badge bg-primary ms-2">Editable</span>
+                        </label>
+
+                        <textarea id="modal_engineer_remarks" class="form-control" rows="4" readonly placeholder="Enter remarks after checking the issue..."></textarea>
+                        <small class="text-primary">
+                            <i class="fas fa-edit"></i>
+                            Service Engineer can update these remarks during Attend and Close.
+                        </small>
                     </div>
                     
                 </div>
@@ -344,18 +377,82 @@
 
 <script>
 
-    /*
+   /*
     |--------------------------------------------------------------------------
     | Auto Refresh Incident Issue Register
     |--------------------------------------------------------------------------
-    | Refresh the page every 60 seconds so newly assigned incidents
-    | are automatically visible to the engineer.
+    | Pause auto-refresh while an incident modal is open.
     |--------------------------------------------------------------------------
     */
 
-    setInterval(function(){
+    let incidentRefreshTimer = setInterval(function () {
+
+        // Do not reload while either modal is open
+        if (
+            $('#incidentModal').hasClass('show') ||
+            $('#changeEngineerModal').hasClass('show')
+        ) {
+            return;
+        }
+
         location.reload();
+
     }, 60000);
+
+    /*
+    |--------------------------------------------------------------------------
+    | Pause / Resume Auto Refresh on Modal Open / Close
+    |--------------------------------------------------------------------------
+    */
+
+    // Incident Details / Attend / Close Modal
+    $('#incidentModal').on('shown.bs.modal', function () {
+        clearInterval(incidentRefreshTimer);
+    });
+
+    $('#incidentModal').on('hidden.bs.modal', function () {
+
+        clearInterval(incidentRefreshTimer);
+
+        incidentRefreshTimer = setInterval(function () {
+
+            if (
+                $('#incidentModal').hasClass('show') ||
+                $('#changeEngineerModal').hasClass('show')
+            ) {
+                return;
+            }
+
+            location.reload();
+
+        }, 60000);
+
+    });
+
+
+    // Change Engineer Modal
+    $('#changeEngineerModal').on('shown.bs.modal', function () {
+        clearInterval(incidentRefreshTimer);
+    });
+
+    $('#changeEngineerModal').on('hidden.bs.modal', function () {
+
+        clearInterval(incidentRefreshTimer);
+
+        incidentRefreshTimer = setInterval(function () {
+
+            if (
+                $('#incidentModal').hasClass('show') ||
+                $('#changeEngineerModal').hasClass('show')
+            ) {
+                return;
+            }
+
+            location.reload();
+
+        }, 60000);
+
+    });
 
     $(document).on('click', '.incident-status-btn', function () {
 
@@ -366,7 +463,7 @@
 
         $.ajax({
 
-            url: "{{ url('incident_issue_register') }}/" + id + "/details",
+            url: "{{ url('incident-issue-register') }}/" + id + "/details",
             type: "GET",
 
             success: function (response) {
@@ -409,6 +506,8 @@
                     data.remarks ?? ''
                 );
 
+                $('#modal_engineer_remarks').val(data.engineer_remarks ?? '');
+
 
                 /*
                 |--------------------------------------------------------------------------
@@ -428,7 +527,7 @@
                             .addClass('btn-primary')
                             .show();
 
-                        $('#modal_remarks').prop('readonly', false);                           
+                        $('#modal_engineer_remarks').prop('readonly', false);                          
 
                     }
 
@@ -442,14 +541,14 @@
                             .addClass('btn-success')
                             .show();
 
-                        $('#modal_remarks').prop('readonly', false);                           
+                        $('#modal_engineer_remarks').prop('readonly', false);                          
 
                     }
 
                     else {
                         $('#incidentModalTitle').text('Incident Details');                          
                         $('#incidentActionBtn').hide();                          
-                        $('#modal_remarks').prop('readonly', true);                           
+                        $('#modal_engineer_remarks').prop('readonly', true);                           
                     }
 
                 @else
@@ -491,7 +590,7 @@
     $('#incidentActionBtn').on('click', function () {
 
         let id = $('#incident_id').val();
-        let remarks = $('#modal_remarks').val().trim();
+        let remarks = $('#modal_engineer_remarks').val().trim();
         let status = $('#modal_status').text().trim();
 
         if (!remarks) {
@@ -510,11 +609,11 @@
         let actionUrl = '';
 
         if (status === 'Open') {
-            actionUrl = "{{ url('incident_issue_register') }}/" + id + "/attend";                                              
+            actionUrl = "{{ url('incident-issue-register') }}/" + id + "/attend";                                              
         }
 
         else if (status === 'Attend') {
-            actionUrl = "{{ url('incident_issue_register') }}/" + id + "/close";                                          
+            actionUrl = "{{ url('incident-issue-register') }}/" + id + "/close";                                          
         }
 
         else {
@@ -665,7 +764,7 @@
 
         $.ajax({
 
-            url: "{{ url('incident_issue_register') }}/" + incidentId + "/change-engineer",                         
+            url: "{{ url('incident-issue-register') }}/" + incidentId + "/change-engineer",                         
             type: "POST",
             data: {
                 _token: "{{ csrf_token() }}",
