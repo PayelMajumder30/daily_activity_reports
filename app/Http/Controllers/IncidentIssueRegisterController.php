@@ -20,17 +20,17 @@ class IncidentIssueRegisterController extends Controller
         $openIncidents = $this->incidentQuery()
                                 ->where('status', 'Open')
                                 ->latest()
-                                ->get();
+                                ->simplePaginate(10, ['*'], 'open_page');
 
         $attendIncidents = $this->incidentQuery()
                                 ->where('status', 'Attend')
                                 ->latest()
-                                ->get();
+                                ->simplePaginate(10, ['*'], 'attend_page');
 
         $closeIncidents = $this->incidentQuery()
                                 ->where('status', 'Close')
                                 ->latest()
-                                ->get();
+                                ->simplePaginate(10, ['*'], 'close_page');
 
 
         /*
@@ -48,13 +48,8 @@ class IncidentIssueRegisterController extends Controller
         */
 
         if (auth()->user()->role == 1) {
-
             $stationIds = permittedStationIds();
-
-            $engineersQuery->whereIn(
-                'station_id',
-                $stationIds
-            );
+            $engineersQuery->whereIn('station_id', $stationIds);              
         }
 
 

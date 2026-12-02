@@ -632,7 +632,7 @@
                                             </tbody>
                                         </table>
                                     </div>
-                                    <button type="button" class="btn btn-sm btn-light download-issue-history">
+                                    <button type="button" class="btn btn-sm btn-success download-issue-history">
                                         <i class="bi bi-file-earmark-excel me-1"></i> Download Excel
                                     </button>
                                 </div>
@@ -663,7 +663,7 @@
                                             </tbody>
                                         </table>
                                     </div>
-                                    <button type="button" class="btn btn-sm btn-light download-repair-history">
+                                    <button type="button" class="btn btn-sm btn-success download-repair-history">
                                         <i class="bi bi-file-earmark-excel me-1"></i> Download Excel
                                     </button>
                                 </div>

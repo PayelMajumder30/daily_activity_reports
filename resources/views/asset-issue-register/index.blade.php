@@ -38,6 +38,13 @@
 
             <div class="d-flex gap-3">
 
+                 {{-- Bulk Transfer --}}
+                <a href="{{ route('asset-issue-register.bulk-transfer')}}"
+                class="btn btn-warning btn-sm">
+                    <i class="bi bi-arrow-left-right"></i>
+                    Bulk Transfer
+                </a>
+
                 {{-- Issue Asset --}}
                 <a href="{{ route('asset-issue-register.create') }}" class="btn btn-primary btn-sm">               
                     <i class="bi bi-plus-circle"></i>

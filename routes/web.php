@@ -4,7 +4,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\{DashboardController, UploadController, ComplaintController, UploaderController, UserConfigurationController, ConfigureController, EventLogController,
                             SettingController, AssetInventoryController, IssueRegController, CustodianController, AssetIssueRegisterController, AssetRetainedController, UserPermissionController,
-                            IncidentIssueRegisterController};
+                            IncidentIssueRegisterController, AssetTransferController};
 use App\Http\Controllers\Auth\ForgetPasswordController;
 
 // Route::get('/', function () {
@@ -260,6 +260,14 @@ Route::middleware(['auth', 'prevent-back-history', 'user.status'])->group(functi
         Route::get('/export', [AssetIssueRegisterController::class, 'export'])->name('export');    
         Route::post('/{id}/retain', [AssetIssueRegisterController::class, 'retain'])->name('retain');   
 
+        // bulk transfer 
+        Route::get('/bulk-transfer', [AssetTransferController::class, 'bulkTransfer'])->name('bulk-transfer');
+        Route::get('/bulk-transfer/custodians', [AssetTransferController::class, 'bulkTransferCustodians'])->name('bulk-transfer.custodians');
+        Route::get('/bulk-transfer/assets/{id}', [AssetTransferController::class, 'bulkTransferAssets'])->name('bulk-transfer.assets');      
+        Route::post('/bulk-transfer/store', [AssetTransferController::class, 'bulkTransferStore'])->name('bulk-transfer.store'); 
+        Route::get('/bulk-transfer/sections', [AssetTransferController::class, 'bulkTransferSections'])->name('bulk-transfer.sections'); 
+               
+       
     });
 
     // Incident issue register

@@ -34,7 +34,7 @@
 
                 <tr>
 
-                    <td>{{ $loop->iteration }}</td>
+                    <td>{{ $incidents->firstItem() + $loop->index  }}</td>
                                            
                     <td>
                         <strong>{{ $incident->call_id }}</strong>                                                
@@ -123,5 +123,9 @@
         </tbody>
 
     </table>
+
+    <div class="d-flex justify-content-end mt-3">
+        {{ $incidents->links() }}
+    </div>
 
 </div>

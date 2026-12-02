@@ -399,6 +399,29 @@
 
     }, 60000);
 
+    $(document).ready(function () {
+
+        // Keep active tab after pagination reload
+        let activeTab = localStorage.getItem('activeIncidentTab');
+
+        if (activeTab) {
+            let tabButton = document.querySelector(
+                '[data-bs-target="' + activeTab + '"]'
+            );
+
+            if (tabButton) {
+                new bootstrap.Tab(tabButton).show();
+            }
+        }
+
+        // Save active tab
+        $('#incidentTabs button[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
+            let target = $(e.target).attr('data-bs-target');
+            localStorage.setItem('activeIncidentTab', target);
+        });
+
+    });
+    
     /*
     |--------------------------------------------------------------------------
     | Pause / Resume Auto Refresh on Modal Open / Close
@@ -640,7 +663,6 @@
             success: function (response) {
 
                 if (response.status) {
-
                     Swal.fire({
                         icon: 'success',
                         title: 'Success',
@@ -649,11 +671,9 @@
                     }).then(function () {
                         location.reload();
                     });
-
                 }
 
                 else {
-
                     Swal.fire({
                         icon: 'error',
                         title: 'Error',
@@ -771,12 +791,8 @@
                 support_user_id: newEngineerId
             },
 
-
-            beforeSend: function () {
-                button.prop('disabled', true).text('Saving...');                                   
-            },
-
-
+            beforeSend: function () { button.prop('disabled', true).text('Saving...'); }, 
+                                                
             success: function (response) {
 
                 if (response.status) {

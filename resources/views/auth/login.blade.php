@@ -1,33 +1,37 @@
-<!DOCTYPE html>
-<html lang="en">
+
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login</title>
-
-    <link rel="stylesheet" href="{{ asset('assets/css/bootstrap.min.css') }}">
-    <link rel="stylesheet" href="{{ asset('assets/css/bootstrap-icons.min.css') }}">
+    <title>Login - ITMIS</title>
+    <link href="{{ asset('assets/css/bootstrap.min.css') }}" rel="stylesheet">
+    <link href="{{ asset('assets/css/custom.css') }}" rel="stylesheet">
 </head>
 
-<body class="bg-light">
+<body class="login-page">
 
-<div class="container">
-    <div class="row justify-content-center align-items-center vh-100">
+    <div class="login-wrapper">
 
-        <div class="col-md-4">
+        <!-- Left image -->
+        <div class="login-image"></div>
 
-            <div class="card shadow">
+        <!-- Right login area -->
+        <div class="login-form-section">
 
-                <div class="card-header text-center bg-primary text-white">
-                    <h4>IT Management Information System</h4>
+            <div class="login-card">
+
+                <div class="text-center mb-4">
+                    <h3>IT Management Information System</h3>
+                    <p class="text-muted">Airports Authority of India</p>
                 </div>
+
                 @if(session('status'))
                     <div class="alert alert-success">
                         {{ session('status') }}
                     </div>
                 @endif
-
-                <div class="card-body">
+                <!-- Put your existing login card-body and form here -->
+                   <div class="card-body">
 
                     <form method="POST" action="{{ route('login') }}">
                         @csrf
@@ -41,8 +45,9 @@
                             <label class="form-label">Password</label>
                             <div class="input-group">
                                 <input type="password" name="password" id="password" class="form-control @error('password') is-invalid @enderror" required>   
-                                <button class="btn btn-outline-secondary" type="button" id="togglePassword">
+                                <button class="btn btn-outline-secondary" type="button" id="togglePassword" aria-label="Toggle password visibility">
                                     <i class="bi bi-eye" id="toggleIcon"></i>   
+                                    <span id="toggleText" class="small">Show</span>
                                 </button> 
                             </div>
                         </div>
@@ -56,9 +61,8 @@
                         </button>
 
                         <div class="text-center mt-3">
-                            <a href="{{ route('password.request') }}"
-                            class="text-decoration-none">
-                                Forgot Password?
+                            <a href="{{ route('password.request') }}" class="text-decoration-none">                            
+                                Reset Password?
                             </a>
                         </div>
 
@@ -71,7 +75,9 @@
         </div>
 
     </div>
-</div>
+
+</body>
+
 
 <script src="{{ asset('assets/js/bootstrap.bundle.min.js') }}"></script>
 

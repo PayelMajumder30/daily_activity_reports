@@ -14,4 +14,67 @@
     text-overflow: ellipsis;
 }
 
+
+.login-page {
+    margin: 0;
+    min-height: 100vh;
+    background: #f4f6f9;
+}
+
+.login-wrapper {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Left image section */
+.login-image {
+    width: 68%;
+    min-height: 100vh;
+    background-image: url('../images/login.png');
+    background-size: contain;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+/* Right login section */
+.login-form-section {
+    width: 32%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 50px;
+    background: #ffffff;
+}
+
+.login-card {
+    width: 100%;
+    max-width: 420px;
+    border: none;
+    box-shadow: none;
+}
+
+/* Mobile */
+@media (max-width: 768px) {
+    .login-image {
+        display: none;
+    }
+
+    .login-form-section {
+        width: 100%;
+        min-height: 100vh;
+        padding: 25px;
+    }
+}
+
+#togglePassword,
+#toggleIcon {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    visibility: visible !important;
+    opacity: 1 !important;
+    min-width: 40px;
+}
+
+
 /*  */
