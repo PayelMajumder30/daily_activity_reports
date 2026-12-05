@@ -160,7 +160,6 @@ class IncidentIssueRegisterController extends Controller
         */
 
         if (auth()->user()->role == 1) {
-
             $stationIds = permittedStationIds();
             $engineersQuery->whereIn('station_id', $stationIds);
         }
@@ -193,7 +192,6 @@ class IncidentIssueRegisterController extends Controller
             ]);
         }
 
-
         $assetIssues = AssetIssueRegister::with([
             'assetInventory.assetModel.assetType',
             'assetInventory.location',
@@ -224,10 +222,8 @@ class IncidentIssueRegisterController extends Controller
 
             ->where(function ($query) use ($search) {
 
-                $query->whereHas('assetInventory',
-                    
+                $query->whereHas('assetInventory',                   
                     function ($q) use ($search) {
-
                         $q->where('tag_no', 'like', "%{$search}%")
                             ->orWhere(
                                 'serial_no',
@@ -751,5 +747,43 @@ class IncidentIssueRegisterController extends Controller
         $fileName = 'Incident_' . $status . '_' . now()->format('d-m-Y_H-i-s') . '.xlsx';
         return Excel::download(new IncidentIssueRegisterExport($status), $fileName);       
         
+    }
+
+    /**
+     * Update remarks.
+     */
+
+    public function updateRemarks(Request $request, $id) {
+
+        $incident = IncidentIssueRegister::findOrFail($id);
+
+        // Only Attend incidents can update remarks
+        if($incident->status !== 'Attend') {
+            return response()->json([
+                'status'    => false,
+                'message'   => 'Remarks can only be updated for attended incidents.'
+            ]);
+        }
+
+        // Engineer can update only their assigned incidents
+        if($incident->support_user_id != auth()->id()) {
+            return response()->json([
+                'status'    => false,
+                'message'   => 'You are not authorized to update this incident.'
+            ]);
+        }
+
+        $validated = $request->validate([
+            'engineer_remarks'  => 'required|string',
+        ]);
+
+        $incident->update([
+            'engineer_remarks' => $validated['engineer_remarks']
+        ]);
+
+        return response()->json([
+            'status'    => true,
+            'message'   => 'Engineer remarks updated successfully.'
+        ]);
     }
 }

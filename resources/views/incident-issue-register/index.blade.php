@@ -21,7 +21,6 @@
         </div>
 
         <div class="col-md-4 text-end">
-
             <h6 class="text-secondary">
                 {{ now()->format('d M Y') }}
             </h6>
@@ -34,15 +33,12 @@
     <div class="card">
 
         <div class="card-header d-flex justify-content-between align-items-center">
-
             <h5 class="mb-0">
                 Incident Issue Register
             </h5>
 
             @if(auth()->user()->role != 2)
-
-                <a href="{{ route('incident_issue_register.create') }}" class="btn btn-primary">
-                   
+                <a href="{{ route('incident_issue_register.create') }}" class="btn btn-primary">               
                     <i class="fas fa-plus"></i>
                     Add Incident
                 </a>
@@ -296,6 +292,49 @@
 
     </div>
 
+    {{-- Update Remarks --}}
+
+    <div class="modal fade" id="updateEngineerRemarksModal" tabindex="-1">
+
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        Update Engineer Remarks
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+                    <input type="hidden" id="update_remarks_incident_id">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">
+                            Remarks of Service Engineer
+                        </label>
+
+                        <textarea id="update_engineer_remarks" class="form-control" rows="5" placeholder="Enter engineer remarks..."></textarea>                                  
+                        <small class="text-muted">
+                            Updating remarks will not close this incident.
+                        </small>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        Cancel
+                    </button>
+
+                    <button type="button" class="btn btn-primary" id="saveEngineerRemarks">
+                        <i class="fas fa-save"></i> Update Remarks
+                    </button>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
     {{-- Change Assigned Engineer Modal --}}
 
     <div class="modal fade" id="changeEngineerModal" tabindex="-1"
@@ -390,7 +429,8 @@
         // Do not reload while either modal is open
         if (
             $('#incidentModal').hasClass('show') ||
-            $('#changeEngineerModal').hasClass('show')
+            $('#changeEngineerModal').hasClass('show') ||
+            $('#updateEngineerRemarksModal').hasClass('show')
         ) {
             return;
         }
@@ -421,6 +461,161 @@
         });
 
     });
+
+    /*
+    |--------------------------------------------------------------------------
+    | Update Engineer Remarks Modal
+    |--------------------------------------------------------------------------
+    */
+
+    // Pause auto refresh when Update Remarks modal opens
+    $('#updateEngineerRemarksModal').on('shown.bs.modal', function () {
+        clearInterval(incidentRefreshTimer);
+    });
+
+    // Resume auto refresh when Update Remarks modal closes
+    $('#updateEngineerRemarksModal').on('hidden.bs.modal', function () {
+
+        clearInterval(incidentRefreshTimer);
+
+        incidentRefreshTimer = setInterval(function () {
+
+            if (
+                $('#incidentModal').hasClass('show') ||
+                $('#changeEngineerModal').hasClass('show') ||
+                $('#updateEngineerRemarksModal').hasClass('show')
+            ) {
+                return;
+            }
+
+            location.reload();
+
+        }, 60000);
+
+    });
+
+    /*
+    |--------------------------------------------------------------------------
+    | Open Update Engineer Remarks Modal
+    |--------------------------------------------------------------------------
+    */
+
+    $(document).on('click', '.update-engineer-remarks-btn', function () {
+
+        let incidentId = $(this).data('id');
+        let remarks = $(this).attr('data-remarks') || '';
+
+        // Set incident ID
+        $('#update_remarks_incident_id').val(incidentId);
+
+        // Load existing engineer remarks
+        $('#update_engineer_remarks').val(remarks);
+
+        // Open modal
+        let modal = new bootstrap.Modal(
+            document.getElementById('updateEngineerRemarksModal')
+        );
+        modal.show();
+
+    });
+
+    /*
+    |--------------------------------------------------------------------------
+    | Save Updated Engineer Remarks
+    |--------------------------------------------------------------------------
+    */
+
+    $('#saveEngineerRemarks').on('click', function () {
+
+        let incidentId = $('#update_remarks_incident_id').val();
+        let remarks = $('#update_engineer_remarks').val().trim();
+        let button = $(this);
+
+        if (!remarks) {
+
+            Swal.fire({
+                icon: 'warning',
+                title: 'Remarks Required',
+                text: 'Please enter engineer remarks.',
+                confirmButtonText: 'OK'
+            });
+
+            return;
+        }
+
+        $.ajax({
+            url: "{{ url('incident-issue-register/update-remarks') }}/" + incidentId ,
+            type: "POST",
+            data: {
+                _token: "{{ csrf_token() }}",
+                engineer_remarks: remarks
+            },
+
+            beforeSend: function () {
+                button.prop('disabled', true).html(
+                    '<i class="fas fa-spinner fa-spin"></i> Updating...'
+                );
+
+            },
+
+            success: function (response) {
+
+                if (response.status) {
+                    $('#updateEngineerRemarksModal').modal('hide');
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Success',
+                        text: response.message,
+                        confirmButtonText: 'OK'
+                    }).then(function () {
+                        // Reload while retaining the Attended tab
+                        location.reload();
+                    });
+
+                } else {
+
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error',
+                        text: response.message ?? 'Unable to update remarks.',
+                        confirmButtonText: 'OK'
+                    });
+
+                }
+
+            },
+
+            error: function (xhr) {
+
+                let message = 'Something went wrong.';
+
+                if (xhr.responseJSON?.message) {
+                    message = xhr.responseJSON.message;
+                }
+
+                if (xhr.responseJSON?.errors?.engineer_remarks) {
+                    message = xhr.responseJSON.errors.engineer_remarks[0];
+                }
+
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error',
+                    text: message,
+                    confirmButtonText: 'OK'
+                });
+
+            },
+
+            complete: function () {
+                button.prop('disabled', false).html(
+                    '<i class="fas fa-save"></i> Update Remarks'
+                );
+            }
+
+        });
+
+    });
+
     
     /*
     |--------------------------------------------------------------------------
@@ -445,9 +640,7 @@
             ) {
                 return;
             }
-
             location.reload();
-
         }, 60000);
 
     });
@@ -541,31 +734,17 @@
                 @if(auth()->user()->role == 2)
 
                     if (status === 'Open') {
-
                         $('#incidentModalTitle').text('Attend Incident');                            
-
-                        $('#incidentActionBtn')
-                            .text('Attend Call')
-                            .removeClass('btn-success')
-                            .addClass('btn-primary')
-                            .show();
-
+                        $('#incidentActionBtn').text('Attend Call').removeClass('btn-success').addClass('btn-primary').show();
                         $('#modal_engineer_remarks').prop('readonly', false);                          
-
                     }
 
                     else if (status === 'Attend') {
-
                         $('#incidentModalTitle').text('Close Incident');                            
+                        $('#incidentActionBtn').text('Close Call').removeClass('btn-primary').addClass('btn-success').show();
 
-                        $('#incidentActionBtn')
-                            .text('Close Call')
-                            .removeClass('btn-primary')
-                            .addClass('btn-success')
-                            .show();
-
+                         // Allow engineer to edit remarks before closing
                         $('#modal_engineer_remarks').prop('readonly', false);                          
-
                     }
 
                     else {
@@ -577,7 +756,8 @@
                 @else
                     $('#incidentModalTitle').text('Incident Details');                      
                     $('#incidentActionBtn').hide();                       
-                    $('#modal_remarks').prop('readonly', true);                       
+                    $('#modal_remarks').prop('readonly', true);  
+                    $('#modal_engineer_remarks').prop('readonly', true);                     
                 @endif
 
 

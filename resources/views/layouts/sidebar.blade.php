@@ -243,6 +243,13 @@
                     Incident Issue Register
                 </a>
             </li>
+
+            <li class="nav-item">
+                <a href="{{ route('task-register.index')}}" class="nav-link text-white {{ request()->routeIs('task-register.*') ? 'active bg-primary' : '' }}">
+                    <i class="bi bi-exclamation-triangle me-2"></i>
+                    Task Register
+                </a>
+            </li>
             
         @endif
 

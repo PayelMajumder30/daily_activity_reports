@@ -15,4 +15,9 @@ class IssueCategory extends Model
         return $this->hasMany(IncidentIssueRegister::class, 'category_id');                       
     }
 
+    public function taskRegisters()
+    {
+        return $this->hasMany(TaskRegister::class, 'category_id');                       
+    }
+
 }

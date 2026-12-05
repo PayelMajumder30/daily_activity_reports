@@ -91,11 +91,23 @@
                                 Attend
                             </button>
 
-                        @elseif($incident->status == 'Attend')
+                            @elseif($incident->status == 'Attend')
 
-                            <button type="button" class="btn btn-sm btn-warning incident-status-btn" data-id="{{ $incident->id }}" data-status="Attend">                                                                                                         
-                                Close
-                            </button>
+                                <div class="d-inline-flex align-items-center gap-2 flex-wrap">
+
+                                    <button type="button" class="btn btn-sm btn-warning incident-status-btn"
+                                        data-id="{{ $incident->id }}" data-status="Attend">
+                                        Close
+                                    </button>
+
+                                    @if(auth()->user()->role == 2)
+                                        <button type="button" class="btn btn-sm btn-info update-engineer-remarks-btn"
+                                            data-id="{{ $incident->id }}" data-remarks="{{ $incident->engineer_remarks ?? '' }}">                                         
+                                            <i class="fas fa-edit"></i> Update Remarks
+                                        </button>
+                                    @endif
+
+                                </div>
 
                         @else
 

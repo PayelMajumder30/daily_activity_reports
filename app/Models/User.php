@@ -117,4 +117,9 @@ class User extends Authenticatable
     {
         return $this->hasMany(AssetReplacementHistory::class, 'asset_inventory_id')->latest('replaced_at');            
     }
+
+    public function taskRegisters()
+    {
+        return $this->hasMany(TaskRegister::class, 'category_id');                       
+    }
 }

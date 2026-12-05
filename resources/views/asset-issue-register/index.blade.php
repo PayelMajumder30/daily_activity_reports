@@ -253,35 +253,33 @@
                                 </td>
 
                                 <td>
-                                    <!-- <a href="{{ route('asset-issue-register.edit',encryptId($issue->id)) }}" class="btn btn-sm btn-warning" title="Edit">
-                                        <i class="bi bi-pencil"></i>
-                                    </a> -->
-                                    {{-- custodian details --}}
-                                    <button type="button" class="btn btn-sm btn-info view-issue-details"                                                                         
-                                        data-id="{{ encryptId($issue->custodian_id) }}" title="View Custodian & Asset Details">                                       
-                                        <i class="bi bi-eye"></i>
-                                    </button>
-
-                                    {{-- Return Asset --}}
-                                    @if($issue->issue_status === 'Issued')
-                                        <button type="button" class="btn btn-sm btn-success return-asset" data-id="{{ encryptId($issue->id) }}" title="Return Asset">                                                                                                                                
-                                            <i class="bi bi-arrow-return-left"></i>
+                                    <div class="d-inline-flex align-items-center gap-2 flex-wrap">
+                                        {{-- custodian details --}}
+                                        <button type="button" class="btn btn-sm btn-info view-issue-details"                                                                         
+                                            data-id="{{ encryptId($issue->custodian_id) }}" title="View Custodian & Asset Details">                                       
+                                            <i class="bi bi-eye"></i>
                                         </button>
 
-                                        {{-- Transfer Asset --}}
-                                        <button type="button" class="btn btn-sm btn-warning transfer-asset" data-id="{{ encryptId($issue->id)}}" 
-                                        data-custodian-id="{{ encryptId($issue->custodian_id) }}" title="Transfer Asset">
-                                            <i class="bi bi-arrow-left-right"></i>
-                                        </button>
+                                        {{-- Return Asset --}}
+                                        @if($issue->issue_status === 'Issued')
+                                            <button type="button" class="btn btn-sm btn-success return-asset" data-id="{{ encryptId($issue->id) }}" title="Return Asset">                                                                                                                                
+                                                <i class="bi bi-arrow-return-left"></i>
+                                            </button>
 
-                                        {{-- Retention Asset --}}
-                                        <button type="button" class="btn btn-sm btn-primary retain-asset"                                                                                     
-                                            data-id="{{ encryptId($issue->id) }}" data-custodian="{{ ucwords($issue->custodian->custodian_name ?? '') }}"                        
-                                            data-tag="{{ $issue->assetInventory->tag_no ?? '' }}" title="Retain Asset">                                                                 
-                                            <i class="bi bi-person-workspace"></i>
-                                        </button>
-                                    @endif
-                                   
+                                            {{-- Transfer Asset --}}
+                                            <button type="button" class="btn btn-sm btn-warning transfer-asset" data-id="{{ encryptId($issue->id)}}" 
+                                            data-custodian-id="{{ encryptId($issue->custodian_id) }}" title="Transfer Asset">
+                                                <i class="bi bi-arrow-left-right"></i>
+                                            </button>
+
+                                            {{-- Retention Asset --}}
+                                            <button type="button" class="btn btn-sm btn-primary retain-asset"                                                                                     
+                                                data-id="{{ encryptId($issue->id) }}" data-custodian="{{ ucwords($issue->custodian->custodian_name ?? '') }}"                        
+                                                data-tag="{{ $issue->assetInventory->tag_no ?? '' }}" title="Retain Asset">                                                                 
+                                                <i class="bi bi-person-workspace"></i>
+                                            </button>
+                                        @endif
+                                    </div>
                                 </td>
                             </tr>
                         @endforeach

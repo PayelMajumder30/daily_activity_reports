@@ -262,48 +262,46 @@
                             </td>
 
                             <td>
-
-                                <button type="button" class="btn btn-sm btn-info view-asset-history" data-id="{{ $item->id }}" title="View Asset History">                                                                                                             
-                                    <i class="bi bi-eye"></i>
-                                </button>
-
-                                {{-- Physically Damaged --}}
-                                @if($item->asset_status !== 'Damaged')
-
-                                    <button type="button" class="btn btn-sm btn-danger scrap-asset" data-id="{{ $item->id }}" title="Physically Damaged">                                                                         
-                                                                                                                  
-                                        <i class="bi bi-tools text-warning"></i>
-
+                                <div class="d-inline-flex align-items-center gap-2 flex-wrap">
+                                    <button type="button" class="btn btn-sm btn-info view-asset-history" data-id="{{ $item->id }}" title="View Asset History">                                                                                                             
+                                        <i class="bi bi-eye"></i>
                                     </button>
 
-                                @endif
+                                    {{-- Physically Damaged --}}
+                                    @if($item->asset_status !== 'Damaged')
 
-                                @if(in_array($item->asset_status, ['Available', 'Repair']))
+                                        <button type="button" class="btn btn-sm btn-danger scrap-asset" data-id="{{ $item->id }}" title="Physically Damaged">                                                                                                                                                                                          
+                                            <i class="bi bi-tools text-warning"></i>
+                                        </button>
 
-                                    <button type="button" class="btn btn-sm btn-warning btnRepair" data-id="{{ encryptId($item->id) }}"  title="Repair">                                               
-                                                                                       
-                                        <i class="bi bi-wrench-adjustable"></i>
-                                    </button>
+                                    @endif
 
-                                @endif
+                                    @if(in_array($item->asset_status, ['Available', 'Repair']))
+
+                                        <button type="button" class="btn btn-sm btn-warning btnRepair" data-id="{{ encryptId($item->id) }}"  title="Repair">                                                                                                                                     
+                                            <i class="bi bi-wrench-adjustable"></i>
+                                        </button>
+
+                                    @endif
+                                </div>
                             </td>
                             <td>
+                                <div class="d-inline-flex align-items-center gap-2 flex-wrap">
+                                    {{-- Outstation --}}
+                                    @if($item->asset_status === 'Available')
 
-                                {{-- Outstation --}}
-                                @if($item->asset_status === 'Available')
+                                    <button type="button" class="btn btn-sm btn-primary outstation-asset" data-id="{{ $item->id }}" title="Outstation">                                                                                                                                       
+                                        <i class="bi bi-arrow-left-right"></i>
+                                    </button>                               
 
-                                <button type="button" class="btn btn-sm btn-primary outstation-asset" data-id="{{ $item->id }}" title="Outstation">                                                                                                                                       
-                                    <i class="bi bi-arrow-left-right"></i>
-                                </button>                               
-
-                                @endif
-                                @if(in_array($item->asset_status, ['Available', 'Assigned']))
-                                    {{-- Asset Replacement --}}
-                                    <button type="button" class="btn btn-sm btn-success replace-asset" data-id="{{ $item->id }}" title="Replace Asset">                                   
-                                        <i class="bi bi-arrow-repeat"></i>
-                                    </button>
-                                @endif
-
+                                    @endif
+                                    @if(in_array($item->asset_status, ['Available', 'Assigned']))
+                                        {{-- Asset Replacement --}}
+                                        <button type="button" class="btn btn-sm btn-success replace-asset" data-id="{{ $item->id }}" title="Replace Asset">                                   
+                                            <i class="bi bi-arrow-repeat"></i>
+                                        </button>
+                                    @endif
+                                </div>
                             </td>
 
                         </tr>

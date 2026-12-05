@@ -4,7 +4,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\{DashboardController, UploadController, ComplaintController, UploaderController, UserConfigurationController, ConfigureController, EventLogController,
                             SettingController, AssetInventoryController, IssueRegController, CustodianController, AssetIssueRegisterController, AssetRetainedController, UserPermissionController,
-                            IncidentIssueRegisterController, AssetTransferController};
+                            IncidentIssueRegisterController, AssetTransferController, TaskregisterController};
 use App\Http\Controllers\Auth\ForgetPasswordController;
 
 // Route::get('/', function () {
@@ -282,6 +282,20 @@ Route::middleware(['auth', 'prevent-back-history', 'user.status'])->group(functi
         Route::post('/{id}/close', [IncidentIssueRegisterController::class, 'close'])->name('close');
         Route::post('/{id}/change-engineer', [IncidentIssueRegisterController::class, 'changeEngineer'])->name('changeEngineer');
         Route::get('/export/{status}', [IncidentIssueRegisterController::class, 'export'])->name('export');
+        Route::post('/update-remarks/{id}', [IncidentIssueRegisterController::class, 'updateRemarks'])->name('updateRemarks');
+    });
+
+      // Task issue register
+    Route::prefix('task-register')->name('task-register.')->group(function(){
+        Route::get('/', [TaskregisterController::class, 'index'])->name('index');
+        Route::get('/create', [TaskregisterController::class, 'create'])->name('create');
+        Route::post('/store', [TaskregisterController::class, 'store'])->name('store');
+        Route::get('/{id}/details', [TaskregisterController::class, 'details'])->name('details');
+        Route::post('/{id}/attend', [TaskregisterController::class, 'attend'])->name('attend');
+        Route::post('/{id}/close', [TaskregisterController::class, 'close'])->name('close');
+        Route::post('/{id}/change-engineer', [TaskregisterController::class, 'changeEngineer'])->name('changeEngineer');
+        Route::get('/export/{status}', [TaskregisterController::class, 'export'])->name('export');
+        Route::post('/update-remarks/{id}', [TaskregisterController::class, 'updateRemarks'])->name('updateRemarks');
     });
 
     // Asset retained
