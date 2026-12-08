@@ -258,7 +258,7 @@
                     <div class="mb-3">
 
                         <label class="form-label fw-bold">
-                            Remarks of Service Engineer <span class="badge bg-primary ms-2">Editable</span>
+                            Remarks of Service Engineer <span class="badge bg-primary ms-2" id="incidentRemarksBadge">Editable</span>
                         </label>
 
                         <textarea id="modal_engineer_remarks" class="form-control" rows="4" readonly placeholder="Enter remarks after checking the issue..."></textarea>
@@ -736,7 +736,8 @@
                     if (status === 'Open') {
                         $('#incidentModalTitle').text('Attend Incident');                            
                         $('#incidentActionBtn').text('Attend Call').removeClass('btn-success').addClass('btn-primary').show();
-                        $('#modal_engineer_remarks').prop('readonly', false);                          
+                        $('#modal_engineer_remarks').prop('readonly', false);      
+                        $('#incidentRemarksBadge').text('Editable').removeClass('bg-secondary').addClass('bg-primary');                           
                     }
 
                     else if (status === 'Attend') {
@@ -744,20 +745,23 @@
                         $('#incidentActionBtn').text('Close Call').removeClass('btn-primary').addClass('btn-success').show();
 
                          // Allow engineer to edit remarks before closing
-                        $('#modal_engineer_remarks').prop('readonly', false);                          
+                        $('#modal_engineer_remarks').prop('readonly', false);    
+                        $('#incidentRemarksBadge').text('Editable').removeClass('bg-secondary').addClass('bg-primary');                                
                     }
 
                     else {
                         $('#incidentModalTitle').text('Incident Details');                          
                         $('#incidentActionBtn').hide();                          
-                        $('#modal_engineer_remarks').prop('readonly', true);                           
+                        $('#modal_engineer_remarks').prop('readonly', true);        
+                        $('#incidentRemarksBadge').text('Read Only').removeClass('bg-primary').addClass('bg-secondary');                   
                     }
 
                 @else
                     $('#incidentModalTitle').text('Incident Details');                      
                     $('#incidentActionBtn').hide();                       
                     $('#modal_remarks').prop('readonly', true);  
-                    $('#modal_engineer_remarks').prop('readonly', true);                     
+                    $('#modal_engineer_remarks').prop('readonly', true);   
+                    $('#incidentRemarksBadge').text('Read Only').removeClass('bg-primary').addClass('bg-secondary');                  
                 @endif
 
 

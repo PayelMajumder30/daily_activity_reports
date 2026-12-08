@@ -296,6 +296,7 @@ Route::middleware(['auth', 'prevent-back-history', 'user.status'])->group(functi
         Route::post('/{id}/change-engineer', [TaskregisterController::class, 'changeEngineer'])->name('changeEngineer');
         Route::get('/export/{status}', [TaskregisterController::class, 'export'])->name('export');
         Route::post('/update-remarks/{id}', [TaskregisterController::class, 'updateRemarks'])->name('updateRemarks');
+        Route::get('/export/{status}', [TaskregisterController::class, 'export'])->name('export');
     });
 
     // Asset retained

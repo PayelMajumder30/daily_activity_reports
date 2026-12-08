@@ -186,7 +186,7 @@
                             <a href="{{ route('issue_category.index') }}"
                                 class="nav-link text-white {{ request()->routeIs('issue_category.*') ? 'active bg-primary' : '' }}">
                                 <i class="bi bi-grid"></i>
-                                Category
+                                Issue Category
                             </a>
                         </li>
                          

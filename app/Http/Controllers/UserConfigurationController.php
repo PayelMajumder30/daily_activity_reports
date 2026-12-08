@@ -13,10 +13,33 @@ class UserConfigurationController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
-    {
-        //
-        $users = User::latest()->get();
+    // public function index()
+    // {
+    //     //
+    //     $users = User::latest()->get();
+    //     return view('user-configure.index', compact('users'));
+    // }
+
+    public function index(Request $request){
+        $query = User::with(['location', 'station']);
+
+        // search by name
+        if($request->filled('name')){
+            $query->where('name', 'like', '%'. $request->name . '%' );
+        }
+
+        // search by user name
+        if($request->filled('user_name')){
+            $query->where('user_name', 'like', '%'. $request->user_name . '%' );
+        }
+
+        // search by email
+        if($request->filled('email')){
+            $query->where('email', 'like', '%'. $request->email . '%' );
+        }
+
+        $users = $query->latest()->get();
+
         return view('user-configure.index', compact('users'));
     }
 

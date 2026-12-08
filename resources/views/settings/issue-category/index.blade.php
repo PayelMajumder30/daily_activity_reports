@@ -10,7 +10,7 @@
         <div class="col-md-8">
             <h2 class="fw-bold">
                 <i class="bi bi-grid"></i>
-                Category Title
+                Issue Category 
             </h2>
             <p class="text-muted">
                 Manage all Category issue titles. 
@@ -30,7 +30,7 @@
         <div class="col-lg-8 mb-4">
             <div class="card shadow border-0 h-100">
                 <div class="card-header">
-                    <h5 class="mb-0">Category Title List</h5>
+                    <h5 class="mb-0">Issue Category List</h5>
                 </div>
 
                 <div class="card-body">
@@ -83,7 +83,7 @@
 
                 <div class="card-header">
                     <h5 id="formTitle" class="mb-0">
-                        Add Category Title
+                        Add Issue Category 
                     </h5>
                 </div>
 
@@ -99,14 +99,7 @@
                                 Category Title
                             </label>
 
-                            <input
-                                type="text"
-                                name="title"
-                                id="title"
-                                class="form-control @error('title') is-invalid @enderror"
-                                value="{{ old('title') }}"
-                            >
-
+                            <input type="text" name="title" id="title" class="form-control @error('title') is-invalid @enderror" value="{{ old('title') }}">
                             @error('title')
                                 <small class="text-danger">{{ $message }}</small>
                             @enderror

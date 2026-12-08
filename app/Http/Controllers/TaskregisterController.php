@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use App\Exports\TaskRegisterExport;
 use App\Models\{TaskRegister, IssueCategory, User};
 use Maatwebsite\Excel\Facades\Excel;
 
@@ -174,6 +175,7 @@ class TaskRegisterController extends Controller
     /**
      * Get Task Details
      */
+
     public function details($id)
     {
         $task = $this->taskQuery()->find($id);
@@ -187,15 +189,20 @@ class TaskRegisterController extends Controller
 
         return response()->json([
             'status' => true,
+
             'data' => [
                 'id' => $task->id,
                 'call_id' => $task->call_id,
                 'status' => $task->status,
-                'category' => $task->category?->title ?? 'N/A',
+
                 'engineer' => $task->supportUser?->name ?? 'N/A',
-                'priority_status' => $task->priority_status,
+                'category' => $task->category?->title ?? 'N/A',
+
+                'priority_status' => $task->priority_status ?? 'Medium',
+
                 'remarks' => $task->remarks,
                 'engineer_remarks' => $task->engineer_remarks,
+
                 'call_generated_at' => $task->call_generated_at?->format('d-m-Y H:i:s'),
                 'call_attended_at' => $task->call_attended_at?->format('d-m-Y H:i:s'),
                 'call_closed_at' => $task->call_closed_at?->format('d-m-Y H:i:s'),
@@ -207,34 +214,43 @@ class TaskRegisterController extends Controller
      * Attend Task
      */
     public function attend(Request $request, $id)
-        {
-            $task = TaskRegister::findOrFail($id);
+    {
+        $task = TaskRegister::findOrFail($id);
 
-            if (auth()->user()->role != 2 ||
-                $task->support_user_id != auth()->id()) {
-                abort(403, 'Unauthorized');
-            }
-
-            if ($task->status != 'Open') {
-                return response()->json([
-                    'message' => 'Only Open tasks can be attended.'
-                ], 422);
-            }
-
-            $request->validate([
-                'remarks' => 'required|string|max:2000',
-            ]);
-
-            $task->update([
-                'engineer_remarks' => $request->remarks,
-                'status' => 'Attend',
-                'call_attended_at' => now(),
-            ]);
-
-            return response()->json([
-                'message' => 'Task attended successfully.'
-            ]);
+        if (auth()->user()->role != 2 ||
+            $task->support_user_id != auth()->id()) {
+            abort(403, 'Unauthorized');
         }
+
+        if ($task->status != 'Open') {
+            return response()->json([
+                'message' => 'Only Open tasks can be attended.'
+            ], 422);
+        }
+
+        $request->validate([
+            'remarks' => 'required|string|max:2000',
+        ]);
+
+        $task->update([
+            'engineer_remarks'  => $request->remarks,
+            'status'            => 'Attend',
+            'call_attended_at'  => now(),
+        ]);
+
+        // Event Log
+        eventLog(
+            'Task Attended',
+            'Task Register',
+            'Task ' . $task->call_id .
+            ' attended by ' . auth()->user()->name
+        );
+
+        return response()->json([
+            'status' => true,
+            'message' => 'Task attended successfully.'
+        ]);
+    }
 
     /**
      * Close Task
@@ -264,7 +280,16 @@ class TaskRegisterController extends Controller
             'call_closed_at' => now(),
         ]);
 
+        // Event Log
+        eventLog(
+            'Task Closed',
+            'Task Register',
+            'Task ' . $task->call_id .
+            ' closed by ' . auth()->user()->name
+        );
+
         return response()->json([
+            'status' => true,
             'message' => 'Task closed successfully.'
         ]);
     }
@@ -369,4 +394,24 @@ class TaskRegisterController extends Controller
         ]);
     }
 
+      /**
+     * export tasks
+     */
+    public function export(string $status)
+    {
+        // Restrict to allowed roles if needed (matching your blade check)
+        if (!in_array(auth()->user()->role, [0, 1])) {
+            abort(403, 'Unauthorized action.');
+        }
+
+        // Normalize/validate status ('Open', 'Attend', 'Close')
+        $allowedStatuses = ['Open', 'Attend', 'Close'];
+        if (!in_array($status, $allowedStatuses, true)) {
+            abort(404, 'Invalid task status.');
+        }
+
+        $fileName = 'task-register-' . strtolower($status) . '-' . now()->format('Y-m-d_H-i-s') . '.xlsx';
+
+        return Excel::download(new TaskRegisterExport($status), $fileName);
+    }
 }
