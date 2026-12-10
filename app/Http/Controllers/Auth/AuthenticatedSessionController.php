@@ -45,7 +45,7 @@ class AuthenticatedSessionController extends Controller
         $request->session()->regenerate();
 
         if (auth()->user()->role == 0) {
-            return redirect()->route('dashboard');
+            return redirect()->route('call-issue.dashboard');
         }
 
         if (auth()->user()->role == 1) {

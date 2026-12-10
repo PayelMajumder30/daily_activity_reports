@@ -16,28 +16,23 @@ class TaskRegisterController extends Controller
     public function index()
     {
         $openTasks = $this->taskQuery()
-            ->where('status', 'Open')
-            ->latest()
-            ->simplePaginate(10, ['*'], 'open_page');
+                            ->where('status', 'Open')
+                            ->latest()
+                            ->paginate(2, ['*'], 'open_page');
 
         $attendTasks = $this->taskQuery()
-            ->where('status', 'Attend')
-            ->latest()
-            ->simplePaginate(10, ['*'], 'attend_page');
+                            ->where('status', 'Attend')
+                            ->latest()
+                            ->paginate(2, ['*'], 'attend_page');
 
         $closeTasks = $this->taskQuery()
-            ->where('status', 'Close')
-            ->latest()
-            ->simplePaginate(10, ['*'], 'close_page');
+                            ->where('status', 'Close')
+                            ->latest()
+                            ->paginate(2, ['*'], 'close_page');
 
         $engineers = $this->engineerQuery()->orderBy('name')->get();
 
-        return view('task-register.index', compact(
-            'openTasks',
-            'attendTasks',
-            'closeTasks',
-            'engineers'
-        ));
+        return view('task-register.index', compact('openTasks', 'attendTasks', 'closeTasks', 'engineers'));
     }
 
     /**

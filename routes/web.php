@@ -4,7 +4,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\{DashboardController, UploadController, ComplaintController, UploaderController, UserConfigurationController, ConfigureController, EventLogController,
                             SettingController, AssetInventoryController, IssueRegController, CustodianController, AssetIssueRegisterController, AssetRetainedController, UserPermissionController,
-                            IncidentIssueRegisterController, AssetTransferController, TaskregisterController};
+                            IncidentIssueRegisterController, AssetTransferController, TaskregisterController, DashboardCallIssueController, CalenderController};
 use App\Http\Controllers\Auth\ForgetPasswordController;
 
 // Route::get('/', function () {
@@ -23,9 +23,9 @@ Route::post('/forgot-password/change', [ForgetPasswordController::class, 'update
     
 Route::middleware(['auth', 'prevent-back-history', 'user.status'])->group(function() {
 
-    // For management
+    // dashboard For management
     Route::middleware('role:0')->group(function(){
-        Route::get('/dashboard', [DashboardController::class, 'dashboard'])->name('dashboard');
+        // Route::get('/dashboard', [DashboardController::class, 'dashboard'])->name('dashboard');
         Route::get('/dashboard/pie_chart', [DashboardController::class, 'pieChartData'])->name('dashboard.pieChart');
         Route::get('/dashboard/bar_chart', [DashboardController::class, 'barpieChartData'])->name('dashboard.barChart');
         Route::get('/dashboard/status_details', [DashboardController::class, 'statusDetails'])->name('dashboard.statusDetails');
@@ -33,6 +33,10 @@ Route::middleware(['auth', 'prevent-back-history', 'user.status'])->group(functi
         Route::get('/complaints/search', [ComplaintController::class, 'search'])->name('complaints.search');
         Route::get('/complaints/export', [ComplaintController::class, 'export'])->name('complaints.export');    
         Route::post('/upload', [UploadController::class, 'store'])->name('upload.store');   
+
+        // dashboard generated from incident issue register, task register
+        Route::get('/call-issue-dashboard', [DashboardCallIssueController::class, 'index'])->name('call-issue.dashboard');
+        Route::get('/call-issue-dashboard/details', [DashboardCallIssueController::class, 'details'])->name('call-issue.details');
         
         //User configuration
         Route::prefix('configure/user')->name('user-configuration.')->group(function () {
@@ -128,7 +132,7 @@ Route::middleware(['auth', 'prevent-back-history', 'user.status'])->group(functi
         Route::post('/status/{id}', [SettingController::class,'assetModelChangeStatus'])->name('changeStatus');
     });
 
-       // setting/Asset Tag no
+    // setting/Asset Tag no
     Route::prefix('setting/asset_tag')->name('asset-tag.')->group(function () {   
         Route::get('/', [SettingController::class,'tagIndex'])->name('index');
         Route::post('/store', [SettingController::class,'tagStore'])->name('store');
@@ -156,12 +160,22 @@ Route::middleware(['auth', 'prevent-back-history', 'user.status'])->group(functi
         });       
     });
 
+    // setting/issue category
     Route::prefix('setting/issue_category')->name('issue_category.')->group(function () {   
         Route::get('/', [SettingController::class,'catIndex'])->name('index');
         Route::post('/store', [SettingController::class,'catStore'])->name('store');
         Route::get('/edit/{id}', [SettingController::class,'catEdit'])->name('edit');
         Route::put('/update/{id}', [SettingController::class,'catUpdate'])->name('update');
         Route::post('/status/{id}', [SettingController::class,'catChangeStatus'])->name('changeStatus');
+    });
+
+    // setting/calendar
+    Route::prefix('setting/calendar')->name('calendar.')->group(function () {
+        Route::get('/', [CalenderController::class, 'index'])->name('index');
+        Route::post('/weekends', [CalenderController::class, 'updateWeekends'])->name('weekendsUpdate');
+        Route::post('/holidays', [CalenderController::class, 'storeHoliday'])->name('holidayStore');
+        Route::put('/holidays/{holiday}', [CalenderController::class, 'updateHoliday'])->name('holidaysUpdate');
+        Route::patch('/holidays/{holiday}/toggle', [CalenderController::class, 'toggleHoliday'])->name('holidaysToggle');       
     });
 
     // user location permission

@@ -49,21 +49,21 @@
                 <li class="nav-item">
                     <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#openTasks" type="button">
                         Open
-                        <span class="badge bg-danger">{{ $openTasks->count() }}</span>
+                        <span class="badge bg-danger">{{ $openTasks->total() }}</span>
                     </button>
                 </li>
 
                 <li class="nav-item">
                     <button class="nav-link" data-bs-toggle="tab" data-bs-target="#attendTasks" type="button">
                         Attended
-                        <span class="badge bg-warning text-dark">{{ $attendTasks->count() }}</span>
+                        <span class="badge bg-warning text-dark">{{ $attendTasks->total() }}</span>
                     </button>
                 </li>
 
                 <li class="nav-item">
                     <button class="nav-link" data-bs-toggle="tab" data-bs-target="#closeTasks" type="button">
                         Closed
-                        <span class="badge bg-success">{{ $closeTasks->count() }}</span>
+                        <span class="badge bg-success">{{ $closeTasks->total() }}</span>
                     </button>
                 </li>
 

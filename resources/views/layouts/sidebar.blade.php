@@ -23,10 +23,14 @@
     <ul class="nav flex-column">
 
         @if(auth()->user()->role == 0)
-            <li class="nav-item mb-2">
+            <!-- <li class="nav-item mb-2">
 
-                <a href="{{ route('dashboard') }}" class="nav-link text-white {{ request()->routeIs('dashboard') ? 'active bg-primary' : '' }}">             
-                    <i class="bi bi-speedometer2"></i>
+              
+            </li> -->
+
+            <li class="nav-item mb-2">
+                <a href="{{ route('call-issue.dashboard') }}" class="nav-link text-white {{ request()->routeIs('call-issue.dashboard') ? 'active bg-primary' : '' }}">
+                    <i class="bi bi-bar-chart-line"></i>
                     Dashboard
                 </a>
             </li>

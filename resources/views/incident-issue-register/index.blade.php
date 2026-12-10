@@ -57,7 +57,7 @@
                     <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#openTab">                                                   
                         Open
                         <span class="badge bg-danger">
-                            {{ $openIncidents->count() }}
+                            {{ $openIncidents->total() }}
                         </span>
                     </button>
                 </li>
@@ -66,7 +66,7 @@
                     <button class="nav-link" data-bs-toggle="tab" data-bs-target="#attendTab">                                                    
                         Attended
                         <span class="badge bg-warning">
-                            {{ $attendIncidents->count() }}
+                            {{ $attendIncidents->total() }}
                         </span>
                     </button>
                 </li>
@@ -75,7 +75,7 @@
                     <button class="nav-link" data-bs-toggle="tab" data-bs-target="#closeTab">
                         Closed
                         <span class="badge bg-success">
-                            {{ $closeIncidents->count() }}
+                            {{ $closeIncidents->total() }}
                         </span>
                     </button>
                 </li>

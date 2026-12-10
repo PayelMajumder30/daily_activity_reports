@@ -20,17 +20,17 @@ class IncidentIssueRegisterController extends Controller
         $openIncidents = $this->incidentQuery()
                                 ->where('status', 'Open')
                                 ->latest()
-                                ->simplePaginate(10, ['*'], 'open_page');
+                                ->paginate(10, ['*'], 'open_page');
 
         $attendIncidents = $this->incidentQuery()
                                 ->where('status', 'Attend')
                                 ->latest()
-                                ->simplePaginate(10, ['*'], 'attend_page');
+                                ->paginate(10, ['*'], 'attend_page');
 
         $closeIncidents = $this->incidentQuery()
                                 ->where('status', 'Close')
                                 ->latest()
-                                ->simplePaginate(10, ['*'], 'close_page');
+                                ->paginate(10, ['*'], 'close_page');
 
 
         /*
