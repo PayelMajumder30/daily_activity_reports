@@ -1,47 +1,117 @@
-<x-guest-layout>
-    <!-- Session Status -->
-    <x-auth-session-status class="mb-4" :status="session('status')" />
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - ITMIS</title>
+    <link href="{{ asset('assets/css/bootstrap.min.css') }}" rel="stylesheet">
+    <!-- Ensure Bootstrap Icons is included for the input icons -->
+    <link href="{{ asset('assets/css/bootstrap-icons.css') }}" rel="stylesheet">
+    <link href="{{ asset('assets/css/custom.css') }}" rel="stylesheet">
+</head>
 
-    <form method="POST" action="{{ route('login') }}">
-        @csrf
+<body class="login-page">
 
-        <!-- Email Address -->
-        <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autofocus autocomplete="username" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
-        </div>
+    <div class="login-wrapper">
+        <div class="login-card">
+                <!-- Airports Authority of India Logo -->
+    <div class="text-center mb-3">
+        <img src="{{ asset('assets/images/logo.png') }}" 
+             alt="Airports Authority of India Logo" 
+             class="img-fluid" 
+             style="max-height: 85px; width: auto;">
+    </div>
+            <div class="text-center mb-4">
+                <h4 class="fw-bold text-white mb-1">IT Management Information System</h4>
+                <p class="text-white-50 small mb-0"></p>
+                <p class="text-white-50 small">Airports Authority of India</p>
+            </div>
 
-        <!-- Password -->
-        <div class="mt-4">
-            <x-input-label for="password" :value="__('Password')" />
-
-            <x-text-input id="password" class="block mt-1 w-full"
-                            type="password"
-                            name="password"
-                            required autocomplete="current-password" />
-
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
-        </div>
-
-        <!-- Remember Me -->
-        <div class="block mt-4">
-            <label for="remember_me" class="inline-flex items-center">
-                <input id="remember_me" type="checkbox" class="rounded dark:bg-gray-900 border-gray-300 dark:border-gray-700 text-indigo-600 shadow-sm focus:ring-indigo-500 dark:focus:ring-indigo-600 dark:focus:ring-offset-gray-800" name="remember">
-                <span class="ms-2 text-sm text-gray-600 dark:text-gray-400">{{ __('Remember me') }}</span>
-            </label>
-        </div>
-
-        <div class="flex items-center justify-end mt-4">
-            @if (Route::has('password.request'))
-                <a class="underline text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:focus:ring-offset-gray-800" href="{{ route('password.request') }}">
-                    {{ __('Forgot your password?') }}
-                </a>
+            @if(session('status'))
+                <div class="alert alert-success py-2 small">
+                    {{ session('status') }}
+                </div>
             @endif
 
-            <x-primary-button class="ms-3">
-                {{ __('Log in') }}
-            </x-primary-button>
+            <form method="POST" action="{{ route('login') }}">
+                @csrf
+
+                <!-- Username -->
+                <div class="mb-3 position-relative">
+                    <input type="text" name="user_name" class="form-control glass-input @error('user_name') is-invalid @enderror"     
+                        placeholder="Username" value="{{ old('user_name') }}" required autofocus> 
+
+                    <i class="bi bi-person-fill input-icon"></i>
+                    @error('user_name')
+                        <div class="invalid-feedback d-block text-warning small">{{ $message }}</div>
+                    @enderror
+                </div>
+
+                <!-- Password -->
+                <div class="mb-3">
+                    <div class="input-group">
+                        <input type="password" name="password" id="password" class="form-control glass-input-group @error('password') is-invalid @enderror" placeholder="Password" required> 
+                        <button type="button" id="togglePasswordBtn" class="btn btn-glass-toggle" onclick="togglePasswordVisibility()">
+                            Show
+                        </button>
+                    </div>
+                    @error('password')
+                        <div class="invalid-feedback d-block text-warning small">{{ $message }}</div>
+                    @enderror
+                </div>
+
+
+                @error('name')
+                    <div class="text-warning small mb-3 text-center">{{ $message }}</div>
+                @enderror
+
+                <!-- Remember Me & Reset Password -->
+                <div class="d-flex justify-content-between align-items-center mb-4 px-1">
+                   
+                    <a href="{{ route('password.request') }}" class="text-white text-decoration-none small hover-underline">
+                        Reset Password?
+                    </a>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" class="btn btn-glass-submit w-100 fw-semibold">
+                    Login
+                </button>
+
+            </form>
+
         </div>
-    </form>
-</x-guest-layout>
+    </div>
+
+    <script src="{{ asset('assets/js/bootstrap.bundle.min.js') }}"></script>
+    <script>
+        function togglePasswordVisibility() {
+            const input = document.getElementById('password');
+            const btn = document.getElementById('togglePasswordBtn');
+
+            if (input.type === 'password') {
+                input.type = 'text';
+                btn.textContent = 'Hide';
+            } else {
+                input.type = 'password';
+                btn.textContent = 'Show';
+            }
+        }
+        document.getElementById('togglePassword').addEventListener('click', function () {
+            const passwordInput = document.getElementById('password');
+            const icon = document.getElementById('toggleIcon');
+
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                icon.classList.remove('bi-eye');
+                icon.classList.add('bi-eye-slash');
+            } else {
+                passwordInput.type = 'password';
+                icon.classList.remove('bi-eye-slash');
+                icon.classList.add('bi-eye');
+            }
+        });
+    </script>
+
+</body>
+</html>
