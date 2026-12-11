@@ -12,7 +12,7 @@ class CalenderController extends Controller
 
     public function index(Request $request) {
 
-        $this->ensureDefaultWeekendRules();
+        // $this->ensureDefaultWeekendRules();
 
         $year = (int) $request->input('year', now()->year);
 
@@ -33,17 +33,12 @@ class CalenderController extends Controller
             $years->prepend(now()->year);
         }
 
-        return view('settings.calender.index', compact(
-            'weekendRules',
-            'holidays',
-            'year',
-            'years'
-        ));
+        return view('settings.calender.index', compact('weekendRules', 'holidays', 'year', 'years')); 
     }
 
     public function updateWeekends(Request $request)
     {
-        $this->ensureDefaultWeekendRules();
+        // $this->ensureDefaultWeekendRules();
 
         $selectedDays = collect($request->input('weekend_days', []))
             ->map(fn ($d) => (int) $d)
@@ -59,6 +54,17 @@ class CalenderController extends Controller
                 ->update(['is_weekend' => true]);
         }
 
+        $activeDayNames = WeekendRule::where('is_weekend', true)
+            ->orderBy('day_of_week')
+            ->pluck('day_name')
+            ->implode(', ');
+
+        eventLog(
+            'Updated',
+            'Calendar',
+            'Updated weekend rules. Active weekend days: ' . ($activeDayNames ?: 'None') . ' by user ID: ' . auth()->id()
+        );
+
         return response()->json([
             'status'  => true,
             'message' => 'Weekend rules updated successfully.',
@@ -73,11 +79,17 @@ class CalenderController extends Controller
             'is_active'    => ['nullable', 'boolean'],
         ]);
 
-        Holiday::create([
+        $holiday = Holiday::create([
             'holiday_date' => $validated['holiday_date'],
             'title'        => trim($validated['title']),
             'is_active'    => $request->boolean('is_active', true),
         ]);
+
+        eventLog(
+            'Created',
+            'Calendar',
+            "Added holiday '{$holiday->title}' on {$holiday->holiday_date->format('d/m/Y')} (ID: {$holiday->id}) by user ID: " . auth()->id()
+        );
 
         return response()->json([
             'status'  => true,
@@ -96,10 +108,22 @@ class CalenderController extends Controller
             'title' => ['required', 'string', 'max:150'],
         ]);
 
+        $oldDate  = $holiday->holiday_date->format('d/m/Y');
+        $oldTitle = $holiday->title;
+
         $holiday->update([
             'holiday_date' => $validated['holiday_date'],
             'title'        => trim($validated['title']),
         ]);
+
+        $newDate  = $holiday->holiday_date->format('d/m/Y');
+        $newTitle = $holiday->title;
+
+        eventLog(
+            'Updated',
+            'Calendar',
+            "Updated holiday ID {$holiday->id} from '{$oldTitle}' ({$oldDate}) to '{$newTitle}' ({$newDate}) by user ID: " . auth()->id()
+        );
 
         return response()->json([
             'status'  => true,
@@ -119,30 +143,5 @@ class CalenderController extends Controller
         ]);
     }
 
-    
-
-    private function ensureDefaultWeekendRules(): void
-    {
-        if (WeekendRule::count() === 7) {
-            return;
-        }
-
-        $days = [
-            0 => ['day_name' => 'Sunday',    'is_weekend' => true],
-            1 => ['day_name' => 'Monday',    'is_weekend' => false],
-            2 => ['day_name' => 'Tuesday',   'is_weekend' => false],
-            3 => ['day_name' => 'Wednesday', 'is_weekend' => false],
-            4 => ['day_name' => 'Thursday',  'is_weekend' => false],
-            5 => ['day_name' => 'Friday',    'is_weekend' => false],
-            6 => ['day_name' => 'Saturday',  'is_weekend' => false],
-        ];
-
-        foreach ($days as $dayOfWeek => $data) {
-            WeekendRule::firstOrCreate(
-                ['day_of_week' => $dayOfWeek],
-                $data
-            );
-        }
-    }
 
 }

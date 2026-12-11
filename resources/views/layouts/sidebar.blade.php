@@ -23,10 +23,6 @@
     <ul class="nav flex-column">
 
         @if(auth()->user()->role == 0)
-            <!-- <li class="nav-item mb-2">
-
-              
-            </li> -->
 
             <li class="nav-item mb-2">
                 <a href="{{ route('call-issue.dashboard') }}" class="nav-link text-white {{ request()->routeIs('call-issue.dashboard') ? 'active bg-primary' : '' }}">
@@ -37,70 +33,7 @@
         @endif
 
 
-        @if(auth()->user()->role == 0 || auth()->user()->role == 1)
-            <li class="nav-item mb-2">
-                <a href="{{ route('uploader.index') }}" class="nav-link text-white {{ request()->routeIs('uploader.*') ? 'active bg-primary' : '' }}">           
-                    <i class="bi bi-cloud-upload"></i>
-                    Upload Complaint
-                </a>
-            </li>
-        @endif
-
         @if(auth()->user()->role == 0)
-            <li class="nav-item mb-2">
-
-                <a href="{{ route('complaints.index') }}"
-                    class="nav-link text-white {{ request()->routeIs('complaints.index') ? 'active bg-primary' : '' }}">
-
-                    <i class="bi bi-file-earmark-text"></i>
-                    Total Complaints
-                </a>
-            </li>
-
-            <!-- <li class="nav-item mb-2">
-
-                <a class="nav-link text-white d-flex justify-content-between align-items-center 
-                {{request()->routeIs('user-configuration.*') || request()->routeIs('activity-configuration.*') || request()->routeIs('status-configuration.*') ? '' : 'collapsed'}}" 
-                data-bs-toggle="collapse" href="#configureMenu" role="button" 
-                    aria-expanded="{{request()->routeIs('user-configuration.*') || request()->routeIs('activity-configuration.*') || request()->routeIs('status-configuration.*') ? 'true' : 'false'}}" 
-                    aria-controls="configureMenu">
-                    <span>
-                        <i class="bi bi-gear"></i>
-                        Configuration
-                    </span>
-                    <i class="bi bi-chevron-down"></i>
-                </a>
-
-                <div class="collapse {{request()->routeIs('user-configuration.*') || request()->routeIs('activity-configuration.*') || request()->routeIs('status-configuration.*') ? 'show' : ''}}" 
-                    id="configureMenu">
-                    <ul class="nav flex-column ms-3 mt-2">
-                        <li class="nav-item">
-                            <a href="{{ route('user-configuration.index') }}"
-                                class="nav-link text-white {{ request()->routeIs('user-configuration.*') ? 'active bg-primary' : '' }}">
-                                <i class="bi bi-person"></i>
-                                User Configuration
-                            </a>
-                        </li>
-
-                        <li class="nav-item">
-                            <a href="{{ route('activity-configuration.index') }}"
-                            class="nav-link text-white {{ request()->routeIs('activity-configuration.*') ? 'active bg-primary' : '' }}">
-                                <i class="bi bi-list-task"></i>
-                                Activity Type Configuration
-                            </a>
-                        </li>
-
-                        <li class="nav-item">
-                            <a href="{{ route('status-configuration.index') }}"
-                            class="nav-link text-white {{ request()->routeIs('status-configuration.*') ? 'active bg-primary' : '' }}">
-                                <i class="bi bi-check2-circle"></i>
-                                Status Configuration
-                            </a>
-                        </li>
-                    </ul>
-                </div>
-            </li> -->
-
             <li class="nav-item mb-2">
                 <a href="{{ route('user-configuration.index') }}"
                     class="nav-link text-white {{ request()->routeIs('user-configuration.*') ? 'active bg-primary' : '' }}">
@@ -123,14 +56,19 @@
         @if(auth()->user()->role == 0 || auth()->user()->role == 1)
             <li class="nav-item mb-2">
                 <a class="nav-link text-white d-flex justify-content-between align-items-center
-                    {{ request()->routeIs('designation.*')|| request()->routeIs('discipline.*')|| request()->routeIs('asset-type.*')|| request()->routeIs('asset-model.*')
-                        || request()->routeIs('asset-tag.*')|| request()->routeIs('asset-inventory.*')|| request()->routeIs('custodian.*')
-                        || request()->routeIs('issue_category.*')|| request()->routeIs('asset-assignment.*')
-                        ? '' : 'collapsed' }}" data-bs-toggle="collapse" href="#settingsMenu" role="button"
+                    {{ request()->routeIs('designation.*') || request()->routeIs('discipline.*') ||
+                    request()->routeIs('asset-type.*') || request()->routeIs('asset-model.*') ||
+                    request()->routeIs('asset-tag.*') || request()->routeIs('asset-inventory.*') ||
+                    request()->routeIs('custodian.*') || request()->routeIs('issue_category.*') ||
+                    request()->routeIs('asset-assignment.*') || request()->routeIs('location.*') ||
+                    request()->routeIs('calendar.*') ? '' : 'collapsed' }}"
+                    data-bs-toggle="collapse" href="#settingsMenu" role="button"
+                        
 
                     aria-expanded="{{ request()->routeIs('designation.*') || request()->routeIs('discipline.*')|| request()->routeIs('asset-type.*')                        
                         || request()->routeIs('asset-model.*')|| request()->routeIs('asset-tag.*')|| request()->routeIs('asset-inventory.*')                       
-                        || request()->routeIs('custodian.*')|| request()->routeIs('issue_category.*') || request()->routeIs('asset-assignment.*') ? 'true' : 'false' }}" aria-controls="settingsMenu">
+                        || request()->routeIs('custodian.*')|| request()->routeIs('issue_category.*') || request()->routeIs('asset-assignment.*') ||
+                        request()->routeIs('location.*') || request()->routeIs('calendar.*') ? 'true' : 'false' }}" aria-controls="settingsMenu">
 
                     <span>
                         <i class="bi bi-sliders"></i>
@@ -143,7 +81,8 @@
                 <div class="collapse
                     {{ request()->routeIs('designation.*')|| request()->routeIs('discipline.*')|| request()->routeIs('asset-type.*')|| request()->routeIs('asset-model.*')   
                         || request()->routeIs('asset-tag.*')|| request()->routeIs('asset-inventory.*')|| request()->routeIs('custodian.*')                    
-                        || request()->routeIs('issue_category.*') ||request()->routeIs('asset-assignment.*')? 'show' : '' }}" id="settingsMenu">
+                        || request()->routeIs('issue_category.*') ||request()->routeIs('asset-assignment.*') || request()->routeIs('location.*') ||
+                        request()->routeIs('calendar.*')? 'show' : '' }}" id="settingsMenu">
                     <ul class="nav flex-column ms-3 mt-2">
 
                         <li class="nav-item">
@@ -194,6 +133,14 @@
                             </a>
                         </li>
                          
+                        {{-- Calendar --}}
+                        <li class="nav-item">
+                            <a href="{{ route('calendar.index') }}"
+                                class="nav-link text-white {{ request()->routeIs('calendar.*') ? 'active bg-primary' : '' }}">
+                                <i class="bi bi-calendar3"></i>
+                                Calendar
+                            </a>
+                        </li>
                        
                     </ul>
                 </div>
@@ -262,6 +209,27 @@
                 <a href="{{ route('audit.trail') }}" class="nav-link text-white {{ request()->routeIs('audit.trail') ? 'active bg-primary' : '' }}">
                     <i class="bi bi-clock-history"></i>
                     Audit Trail
+                </a>
+            </li>
+        @endif
+
+        @if(auth()->user()->role == 0 || auth()->user()->role == 1)
+            <li class="nav-item mb-2">
+                <a href="{{ route('uploader.index') }}" class="nav-link text-white {{ request()->routeIs('uploader.*') ? 'active bg-primary' : '' }}">           
+                    <i class="bi bi-cloud-upload"></i>
+                    Upload Complaint
+                </a>
+            </li>
+        @endif
+
+        @if(auth()->user()->role == 0)
+            <li class="nav-item mb-2">
+
+                <a href="{{ route('complaints.index') }}"
+                    class="nav-link text-white {{ request()->routeIs('complaints.index') ? 'active bg-primary' : '' }}">
+
+                    <i class="bi bi-file-earmark-text"></i>
+                    Total Complaints
                 </a>
             </li>
         @endif

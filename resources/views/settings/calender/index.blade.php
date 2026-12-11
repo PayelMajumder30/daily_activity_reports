@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Calender')
+@section('title', 'Calendar')
 
 @section('content')
 
@@ -14,7 +14,7 @@
                 Weekend & Holiday Calendar
             </h2>
             <p class="text-muted mb-0">
-                Configure office weekend days and holidays excluded from SLA calculations
+                Configure office weekend days and holidays.
             </p>
         </div>
         <div class="col-md-4 text-md-end">
@@ -37,13 +37,9 @@
                     <form id="weekendRulesForm">
                         @foreach($weekendRules as $rule)
                             <div class="form-check form-switch mb-3">
-                                <input class="form-check-input weekend-checkbox"
-                                       type="checkbox"
-                                       role="switch"
-                                       id="day_{{ $rule->day_of_week }}"
-                                       name="weekend_days[]"
-                                       value="{{ $rule->day_of_week }}"
-                                       {{ $rule->is_weekend ? 'checked' : '' }}>
+                                <input class="form-check-input weekend-checkbox" type="checkbox" role="switch" id="day_{{ $rule->day_of_week }}" name="weekend_days[]"
+                                       value="{{ $rule->day_of_week }}" {{ $rule->is_weekend ? 'checked' : '' }}>
+                                       
                                 <label class="form-check-label fw-semibold" for="day_{{ $rule->day_of_week }}">
                                     {{ $rule->day_name }}
                                 </label>
@@ -77,8 +73,7 @@
                             <label for="holiday_title" class="form-label fw-semibold">
                                 Holiday Title <span class="text-danger">*</span>
                             </label>
-                            <input type="text" id="holiday_title" name="title" class="form-control"
-                                   placeholder="e.g., Independence Day" required>
+                            <input type="text" id="holiday_title" name="title" class="form-control" placeholder="e.g., Independence Day" required>                                  
                         </div>
 
                         <div class="col-md-3">
@@ -96,8 +91,7 @@
 
                     <form method="GET" action="{{ route('calendar.index') }}" class="d-flex align-items-center gap-2">
                         <label for="filter_year" class="small text-muted mb-0">Year:</label>
-                        <select name="year" id="filter_year" class="form-select form-select-sm" style="width: auto;"
-                                onchange="this.form.submit()">
+                        <select name="year" id="filter_year" class="form-select form-select-sm" style="width: auto;" onchange="this.form.submit()">                               
                             @foreach($years as $yr)
                                 <option value="{{ $yr }}" {{ (int) $year === (int) $yr ? 'selected' : '' }}>
                                     {{ $yr }}
@@ -129,20 +123,13 @@
                                         <td>{{ $holiday->title }}</td>
                                         <td>
                                             <div class="form-check form-switch mb-0">
-                                                <input class="form-check-input toggle-holiday-switch"
-                                                    type="checkbox"
-                                                    role="switch"
-                                                    style="cursor: pointer; transform: scale(1.25);"
-                                                    data-id="{{ $holiday->id }}"
-                                                    {{ $holiday->is_active ? 'checked' : '' }}>
+                                                <input class="form-check-input toggle-holiday-switch" type="checkbox" role="switch" style="cursor: pointer; transform: scale(1.25);"                                                                                                   
+                                                     data-id="{{ $holiday->id }}" {{ $holiday->is_active ? 'checked' : '' }}>                                      
                                             </div>
                                         </td>
                                         <td>
-                                            <button type="button"
-                                                    class="btn btn-warning btn-sm edit-holiday-btn"
-                                                    data-id="{{ $holiday->id }}"
-                                                    data-date="{{ $holiday->holiday_date->format('Y-m-d') }}"
-                                                    data-title="{{ $holiday->title }}">
+                                            <button type="button" class="btn btn-warning btn-sm edit-holiday-btn" data-id="{{ $holiday->id }}" 
+                                                    data-date="{{ $holiday->holiday_date->format('Y-m-d') }}" data-title="{{ $holiday->title }}">                                            
                                                 <i class="bi bi-pencil-square"></i>
                                             </button>
                                         </td>
