@@ -1,0 +1,209 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Holiday;
+use App\Models\IncidentIssueRegister;
+use App\Models\WeekendRule;
+use Carbon\Carbon;
+use Carbon\CarbonPeriod;
+
+class SlaCalculatorService
+{
+    /** @var array<int, bool> */
+    private array $weekendDays = [];
+
+    /** @var array<string, bool> */
+    private array $holidayDates = [];
+
+    public function __construct()
+    {
+        $this->weekendDays = WeekendRule::query()
+            ->where('is_weekend', true)
+            ->pluck('day_of_week')
+            ->mapWithKeys(fn ($day) => [(int) $day => true])
+            ->all();
+
+        $this->holidayDates = Holiday::query()
+            ->where('is_active', true)
+            ->pluck('holiday_date')
+            ->mapWithKeys(fn ($date) => [Carbon::parse($date)->toDateString() => true])
+            ->all();
+    }
+
+    public function isNonWorkingDay(Carbon $date): bool
+    {
+        if (!empty($this->weekendDays[$date->dayOfWeek])) {
+            return true;
+        }
+
+        return !empty($this->holidayDates[$date->toDateString()]);
+    }
+
+    /**
+     * Count whole non-working days (weekends + active holidays) strictly inside (start, end].
+     */
+    public function countNonWorkingDaysBetween(Carbon $start, Carbon $end): int
+    {
+        if ($end->lte($start)) {
+            return 0;
+        }
+
+        $startDay = $start->copy()->startOfDay()->addDay();
+        $endDay   = $end->copy()->startOfDay();
+
+        if ($startDay->gt($endDay)) {
+            return 0;
+        }
+
+        $nonWorking = 0;
+        foreach (CarbonPeriod::create($startDay, $endDay) as $day) {
+            if ($this->isNonWorkingDay($day)) {
+                $nonWorking++;
+            }
+        }
+
+        return $nonWorking;
+    }
+
+    public function evaluate(IncidentIssueRegister $incident): array
+    {
+        $priority = $incident->priority_status ?? 'Medium';
+        $genAt    = $incident->call_generated_at;
+        $attAt    = $incident->call_attended_at;
+        $cloAt    = $incident->call_closed_at;
+
+        // 1. Response Time (call_attended_at - call_generated_at)
+        $responseText    = '-';
+        $responseMinutes = null;
+        
+
+        // if ($genAt && $attAt) {
+        //     $seconds         = max(0, $genAt->diffInSeconds($attAt, false));
+        //     $responseMinutes = $seconds / 60;
+        //     $responseText    = $this->formatDuration($seconds);
+        // }
+
+        if ($genAt && $attAt) {
+
+            $totalSeconds = max(0, $genAt->diffInSeconds($attAt, false));
+
+            // Exclude weekends and active holidays
+            $nonWorkingDays     = $this->countNonWorkingDaysBetween($genAt, $attAt);
+            $effectiveSeconds   = max(0, $totalSeconds - ($nonWorkingDays * 86400));
+            $responseMinutes    = $effectiveSeconds / 60;
+            $responseText       = $this->formatDuration($effectiveSeconds);
+        }
+
+        $maxResponseMins = match ($priority) {
+            'Critical' => 30,
+            'High'     => 60,
+            'Medium'   => 120,
+            'Low'      => 180,
+            default    => 120,
+        };
+
+        $responseMiss = $responseMinutes !== null
+            ? ($responseMinutes > $maxResponseMins)
+            : false;
+
+        // 2. Resolution Time (call_closed_at - call_generated_at)
+        $resolutionText = '-';
+        $resolutionMiss = false;
+        $resolutionMinutes = null;
+
+        if ($genAt && $cloAt) {
+            $totalSeconds = max(0, $genAt->diffInSeconds($cloAt, false));
+
+            if ($priority === 'Low') {
+                // Low uses 7 normal calendar days (no business-day exclusion)
+                $resolutionText = $this->formatDuration($totalSeconds);
+                // $resolutionMiss = ($totalSeconds / 86400) > 7;
+                $resolutionMinutes = $totalSeconds / 60;
+            } else {
+                // Critical (1), High (2), Medium (3) use business days (excluding weekends & active holidays)
+                $nonWorkingDays   = $this->countNonWorkingDaysBetween($genAt, $cloAt);
+                $effectiveSeconds = max(0, $totalSeconds - ($nonWorkingDays * 86400));
+
+                $resolutionText = $this->formatDuration($effectiveSeconds);
+                $resolutionMinutes = $effectiveSeconds / 60;
+
+                $maxBusinessDays = match ($priority) {
+                    'Critical' => 1,
+                    'High'     => 2,
+                    'Medium'   => 3,
+                    default    => 3,
+                };
+
+                $resolutionMiss = ($effectiveSeconds / 86400) > $maxBusinessDays;
+            }
+        }
+
+        return [
+            'response_time'             => $responseText,
+            'resolution_time'           => $resolutionText,
+
+            'response_time_minutes'     => $responseMinutes,
+            'resolution_time_minutes'   => $resolutionMinutes,
+
+            'response_sla_miss'         => $responseMiss,
+            'resolution_sla_miss'       => $resolutionMiss,
+
+            'response_penalty_amount'   => 0,
+            'resolution_penalty_amount' => 0,
+        ];
+    }
+
+    private function formatDuration(int $seconds): string
+    {
+        if ($seconds < 60) {
+            return $seconds . 's';
+        }
+
+        $days    = intdiv($seconds, 86400);
+        $hours   = intdiv($seconds % 86400, 3600);
+        $minutes = intdiv($seconds % 3600, 60);
+
+        $parts = [];
+        if ($days > 0) {
+            $parts[] = $days . 'd';
+        }
+        if ($hours > 0) {
+            $parts[] = $hours . 'h';
+        }
+        if ($minutes > 0 || empty($parts)) {
+            $parts[] = $minutes . 'm';
+        }
+
+        return implode(' ', $parts);
+    }
+
+    public function formatMinutes($minutes): string
+    {
+        if ($minutes === null) {
+            return '-';
+        }
+
+        $totalMinutes = (int) round($minutes);
+
+        $days = intdiv($totalMinutes, 1440);
+        $hours = intdiv($totalMinutes % 1440, 60);
+        $mins = $totalMinutes % 60;
+
+        $parts = [];
+
+        if ($days > 0) {
+            $parts[] = $days . 'd';
+        }
+
+        if ($hours > 0) {
+            $parts[] = $hours . 'h';
+        }
+
+        if ($mins > 0 || empty($parts)) {
+            $parts[] = $mins . 'm';
+        }
+
+        return implode(' ', $parts);
+    }
+}

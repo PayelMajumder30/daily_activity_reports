@@ -204,6 +204,15 @@
             
         @endif
 
+        @if(in_array(auth()->user()->role, [0, 1]))   
+            <li class="nav-item">
+                <a href="{{ route('sla-register.index')}}" class="nav-link text-white {{ request()->routeIs('sla-register.*') ? 'active bg-primary' : '' }}">
+                    <i class="bi bi-speedometer2 me-2"></i>
+                    SLA Register
+                </a>
+            </li>
+        @endif
+
         @if(auth()->user()->role == 0)
             <li class="nav-item">
                 <a href="{{ route('audit.trail') }}" class="nav-link text-white {{ request()->routeIs('audit.trail') ? 'active bg-primary' : '' }}">

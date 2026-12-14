@@ -4,7 +4,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\{DashboardController, UploadController, ComplaintController, UploaderController, UserConfigurationController, ConfigureController, EventLogController,
                             SettingController, AssetInventoryController, IssueRegController, CustodianController, AssetIssueRegisterController, AssetRetainedController, UserPermissionController,
-                            IncidentIssueRegisterController, AssetTransferController, TaskregisterController, DashboardCallIssueController, CalenderController};
+                            IncidentIssueRegisterController, AssetTransferController, TaskregisterController, DashboardCallIssueController, CalenderController, SlaRegisterController};
 use App\Http\Controllers\Auth\ForgetPasswordController;
 
 // Route::get('/', function () {
@@ -293,6 +293,9 @@ Route::middleware(['auth', 'prevent-back-history', 'user.status'])->group(functi
             Route::get('/custodian-assets/{custodianId}', [AssetRetainedController::class, 'getCustodianAssets'])->name('custodian-assets');
             Route::get('/asset-details/{assetId}', [AssetRetainedController::class, 'getAssetDetailsByTag'])->name('asset-details');
         });
+
+        // SLA register
+        Route::get('/sla-register', [SlaRegisterController::class, 'index'])->name('sla-register.index');
     });
 
      // Incident issue register
@@ -323,6 +326,11 @@ Route::middleware(['auth', 'prevent-back-history', 'user.status'])->group(functi
             Route::post('/update-remarks/{id}', [TaskregisterController::class, 'updateRemarks'])->name('updateRemarks');
             Route::get('/export/{status}', [TaskregisterController::class, 'export'])->name('export');
         });
+
+        
+        
+                
+       
 
 });
 

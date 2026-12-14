@@ -4,7 +4,8 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use App\Models\{AssetIssueRegister, IncidentIssueRegister, IssueCategory, User};
+use App\Services\SlaCalculatorService;
+use App\Models\{AssetIssueRegister, IncidentIssueRegister, IssueCategory, User, IncidentSlaRegister};
 use App\Exports\IncidentIssueRegisterExport;
 use Maatwebsite\Excel\Facades\Excel;
 
@@ -560,10 +561,28 @@ class IncidentIssueRegisterController extends Controller
         }
 
         $incident->update([
-            'engineer_remarks'   => $request->remarks,
-            'status'    => 'Close',
-            'call_closed_at' => now(),
+            'engineer_remarks'  => $request->remarks,
+            'status'            => 'Close',
+            'call_closed_at'    => now(),
         ]);
+
+        $sla = app(SlaCalculatorService::class)->evaluate($incident);
+
+        IncidentSlaRegister::updateOrCreate(
+            [
+                'incident_issue_register_id'    => $incident->id,
+            ],
+            [
+                'response_time_minutes'         => $sla['response_time_minutes'],
+                'resolution_time_minutes'       => $sla['resolution_time_minutes'],
+                'response_sla_miss'             => $sla['response_sla_miss'],
+                'resolution_sla_miss'           => $sla['resolution_sla_miss'],
+                'resolution_sla_miss'           => $sla['resolution_sla_miss'],
+                'response_penalty_amount'       => $sla['response_penalty_amount'],
+                'resolution_penalty_amount'     => $sla['resolution_penalty_amount'],
+                'calculated_at'                 => now(),
+            ]
+        );
 
         eventLog(
             'Incident Closed',
