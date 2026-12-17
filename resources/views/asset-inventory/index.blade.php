@@ -1862,9 +1862,7 @@
                                     : 'Please check the submitted details.';
 
                             } else if (xhr.responseJSON?.message) {
-
                                 message = xhr.responseJSON.message;
-
                             }
 
                             Swal.fire({

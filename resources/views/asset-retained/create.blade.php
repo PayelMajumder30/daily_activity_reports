@@ -70,26 +70,6 @@
                     </div>
 
                     {{-- FIXED: USER TYPE FIELD --}}
-                    <!-- <div class="col-md-3 mb-3">
-                        <label class="form-label">User Type <span class="text-danger">*</span></label>
-                        <div class="pt-2">
-                            <div class="form-check form-check-inline">
-                                <input class="form-check-input" type="radio" name="user_type" id="user_self" value="self" {{ old('user_type', 'self') == 'self' ? 'checked' : '' }}>
-                                <label class="form-check-label" for="user_self">Self</label>
-                            </div>
-                            <div class="form-check form-check-inline">
-                                <input class="form-check-input" type="radio" name="user_type" id="user_multi" value="multiuser" {{ old('user_type') == 'multiuser' ? 'checked' : '' }}>
-                                <label class="form-check-label" for="user_multi">Multi-User</label>
-                            </div>
-                            <div class="form-check form-check-inline">
-                                <input class="form-check-input" type="radio" name="user_type" id="user_operator" value="operator" {{ old('user_type') == 'operator' ? 'checked' : '' }}>
-                                <label class="form-check-label" for="user_operator">Operator</label>
-                            </div>
-                        </div>
-                        @error('user_type')
-                            <small class="text-danger d-block">{{ $message }}</small>
-                        @enderror
-                    </div> -->
 
                     <div class="col-md-3 mb-3">
                         <label class="form-label">Retained Date <span class="text-danger">*</span></label>
@@ -100,10 +80,6 @@
                         @enderror
                     </div>
 
-                    <!-- <div class="col-md-12 mb-3">
-                        <label class="form-label">Remarks</label>
-                        <textarea name="remarks" class="form-control" rows="2" placeholder="Optional remarks">{{ old('remarks') }}</textarea>
-                    </div> -->
                 </div>
 
                 {{-- SELECTED ASSETS TABLE --}}

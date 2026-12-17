@@ -43,7 +43,7 @@
 
                 <div class="col-md-4 d-flex gap-2">
                     <button type="submit" class="btn btn-primary w-100">
-                        <i class="bi bi-search me-1"></i> Filter
+                        <i class="bi bi-search me-1"></i> Search
                     </button>
                     <a href="{{ route('sla-register.index') }}" class="btn btn-secondary w-100">
                         Reset
@@ -95,8 +95,10 @@
                                 <td>{{ optional($row->call_attended_at)->format('d-m-Y h:i A') ?? '-' }}</td>
                                 <td>{{ optional($row->call_closed_at)->format('d-m-Y h:i A') ?? '-' }}</td>
                                 <td>{{ $row->engineer_remarks ?? '-' }}</td>
-                                <td>{{ $slaCalculator->formatMinutes($row->slaRegister?->response_time_minutes) }}</td>
-                                <td>{{ $slaCalculator->formatMinutes($row->slaRegister?->resolution_time_minutes) }}</td>
+                                <td class="{{ optional($row->slaRegister)->response_sla_miss ? 'table-danger fw-bold text-danger' : '' }}">
+                                    {{ $slaCalculator->formatMinutes($row->slaRegister?->response_time_minutes) }}</td>
+                                <td class="{{ optional($row->slaRegister)->resolution_sla_miss ? 'table-danger fw-bold text-danger' : '' }}">
+                                    {{ $slaCalculator->formatMinutes($row->slaRegister?->resolution_time_minutes) }}</td>
                                 <td>
                                     @if(optional($row->slaRegister)->response_sla_miss)
                                         <span class="badge bg-danger">Yes</span>

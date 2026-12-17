@@ -816,13 +816,8 @@ class AssetInventoryController extends Controller
         */
 
         $writer = new Xlsx($spreadsheet);
-
         $fileName = 'asset_inventory_import_format.xlsx';
-
-        $tempFile = tempnam(
-            sys_get_temp_dir(),
-            'asset_inventory_'
-        );
+        $tempFile = tempnam(sys_get_temp_dir(), 'asset_inventory_');
 
         $writer->save($tempFile);
         return response()->download($tempFile, $fileName)->deleteFileAfterSend(true);            
@@ -1857,7 +1852,7 @@ class AssetInventoryController extends Controller
             });
         }
 
-                // Filter by From Location
+        // Filter by From Location
         if ($request->filled('from_location_id')) {
             $query->where(
                 'from_location_id',
@@ -1996,6 +1991,9 @@ class AssetInventoryController extends Controller
             'replacedBy',
         ]);
 
+        $assetModels = AssetModel::where('status', 1)->orderBy('model_name')->get();
+     
+
         // Restrict Call Coordinator to permitted stations
         if (auth()->user()->role == 1) {
             $stationIds = permittedStationIds();
@@ -2015,11 +2013,38 @@ class AssetInventoryController extends Controller
         }
 
         // Filter by Asset Type
-        if ($request->filled('asset_type')) {
-            $assetTypeId = $request->asset_type;
+        // if ($request->filled('asset_type')) {
+        //     $assetTypeId = $request->asset_type;
 
-            $query->whereHas('assetInventory', function ($q) use ($assetTypeId) {
-                $q->where('asset_type_id', $assetTypeId);
+        //     $query->whereHas('assetInventory', function ($q) use ($assetTypeId) {
+        //         $q->where('asset_type_id', $assetTypeId);
+        //     });
+        // }
+
+        // Filter by Asset Type
+        if ($request->filled('asset_type')) {
+            $query->whereHas('assetInventory', function ($q) use ($request) {
+                $q->where('asset_type_id', $request->asset_type);
+            });
+        }
+
+        // Search by Old or New Asset Model
+        if ($request->filled('asset_model')) {
+            $assetModelId = $request->asset_model;
+
+            $query->where(function ($q) use ($assetModelId) {
+                $q->where('old_asset_model_id', $assetModelId)
+                ->orWhere('new_asset_model_id', $assetModelId);
+            });
+        }
+
+        // Search by Old or New Serial Number
+        if ($request->filled('serial_no')) {
+            $serialNo = trim($request->serial_no);
+
+            $query->where(function ($q) use ($serialNo) {
+                $q->where('old_serial_no', 'like', '%' . $serialNo . '%')
+                ->orWhere('new_serial_no', 'like', '%' . $serialNo . '%');
             });
         }
 
@@ -2038,8 +2063,11 @@ class AssetInventoryController extends Controller
             
         // Active asset types for the dropdown
         $assetTypes = AssetType::where('status', 1)->orderBy('name')->get();
-            
-        return view('asset-replacement-history.index', compact('replacementHistories', 'assetTypes'));              
+
+         // Active Asset Models
+        $assetModels = AssetModel::where('status', 1)->orderBy('model_name')->get();
+                  
+        return view('asset-replacement-history.index', compact('replacementHistories', 'assetTypes', 'assetModels'));              
         
     }
 
@@ -2051,106 +2079,6 @@ class AssetInventoryController extends Controller
     }
 
 
-    // public function oldReplacementEntry(Request $request)
-    // {
-    //     // Asset Model dropdown
-    //     $assetModelsQuery = AssetModel::where('status', 1);
-
-    //     // Restrict non-management users to models available in permitted
-    //     // locations and stations
-    //     if (auth()->user()->role != 0) {
-
-    //         $stationIds = permittedStationIds();
-    //         $locationIds = permittedLocationIds();
-
-    //         $assetModelsQuery->whereIn('id', function ($query) use ($stationIds, $locationIds) {
-    //             $query->select('asset_model_id')
-    //                 ->from('asset_inventories')
-    //                 ->whereIn('station_id', $stationIds)
-    //                 ->whereIn('location_id', $locationIds)
-    //                 ->whereNotNull('asset_model_id');
-    //         });
-    //     }
-
-    //     $assetModels = $assetModelsQuery
-    //         ->orderBy('model_name')
-    //         ->get();
-
-    //     $assets = collect();
-    //     $selectedAsset = null;
-
-    //     // Search existing assets
-    //     if ($request->filled('asset_model_id') || $request->filled('serial_no')) {
-
-    //         $query = AssetInventory::with([
-    //             'assetType',
-    //             'assetModel',
-    //             'location',
-    //             'station'
-    //         ]);
-
-    //         if ($request->filled('asset_model_id')) {
-    //             $query->where('asset_model_id', $request->asset_model_id);
-    //         }
-
-    //         if ($request->filled('serial_no')) {
-    //             $query->where(
-    //                 'serial_no',
-    //                 'like',
-    //                 '%' . trim($request->serial_no) . '%'
-    //             );
-    //         }
-
-    //         // Apply location and station permissions
-    //         if (auth()->user()->role != 0) {
-    //             $query->whereIn('station_id', permittedStationIds())
-    //                 ->whereIn('location_id', permittedLocationIds());
-    //         }
-
-    //         $assets = $query->orderBy('tag_no')->get();
-    //     }
-
-    //     // Fetch selected asset
-    //     if ($request->filled('selected_asset_id')) {
-
-    //         $selectedAsset = AssetInventory::with([
-    //             'assetType',
-    //             'assetModel',
-    //             'location',
-    //             'station'
-    //         ])->findOrFail($request->selected_asset_id);
-
-    //         // Verify both station and location permissions
-    //         if (auth()->user()->role != 0) {
-
-    //             abort_unless(
-    //                 hasStationPermission($selectedAsset->station_id) &&
-    //                 hasLocationPermission($selectedAsset->location_id),
-    //                 403
-    //             );
-    //         }
-    //     }
-
-    //     // Old model dropdown: models belonging to the selected asset type
-    //     // Inactive models are also allowed for historical entries
-    //     $oldAssetModels = collect();
-
-    //     if ($selectedAsset) {
-    //         $oldAssetModels = AssetModel::where(
-    //             'asset_type_id',
-    //             $selectedAsset->asset_type_id
-    //         )
-    //         ->orderBy('model_name')
-    //         ->get();
-    //     }
-
-    //     return view('asset-replacement-history.old-entry', compact(
-    //         'assetModels',
-    //         'assets',
-    //         'selectedAsset',
-    //         'oldAssetModels'
-    //     ));
-    // }
     public function oldReplacementEntry(Request $request)
     {
         // Active models for asset search dropdown

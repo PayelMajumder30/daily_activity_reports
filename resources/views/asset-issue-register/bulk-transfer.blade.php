@@ -396,10 +396,7 @@ $(document).ready(function () {
             },
 
             complete: function () {
-
-                btn.prop('disabled', false)
-                   .html('<i class="bi bi-search"></i> Search Assets');
-
+                btn.prop('disabled', false).html('<i class="bi bi-search"></i> Search Assets');
             }
 
         });

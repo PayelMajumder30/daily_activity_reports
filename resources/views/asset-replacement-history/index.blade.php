@@ -48,13 +48,13 @@
             <form method="GET" action="{{ route('replacement.history.index') }}">                           
 
                 <div class="row">
-                    <div class="col-md-3">
+                    <div class="col-md-2">
                     <label for="tag_no" class="form-label">Tag No.</label>
                     <input type="text" name="tag_no" id="tag_no" class="form-control" value="{{ request('tag_no') }}" placeholder="Search Tag">         
                 </div>
 
                 {{-- Asset Type --}}
-                <div class="col-md-3">
+                <div class="col-md-2">
                     <label for="asset_type" class="form-label">Asset Type</label>
 
                     <select name="asset_type" id="asset_type" class="form-select">
@@ -68,14 +68,37 @@
                     </select>
                 </div>
 
+                {{-- Asset Model --}}
+    
+                <div class="col-md-2">
+                    <label for="asset_model" class="form-label">Asset Model</label>
+
+                    <select name="asset_model" id="asset_model" class="form-select">
+                        <option value="">All Asset Models</option>
+
+                        @foreach($assetModels as $model)
+                            <option value="{{ $model->id }}"
+                                {{ (string) request('asset_model') === (string) $model->id ? 'selected' : '' }}>
+                                {{ $model->model_name }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+
+                {{-- Serial No --}}
+                <div class="col-md-2">
+                    <label for="serial_no" class="form-label">Serial No.</label>
+                    <input type="text" name="serial_no" id="serial_no" class="form-control" value="{{ request('serial_no') }}" placeholder="Search Serial No">      
+                </div>
+
                 {{-- Replacement Date From --}}
-                <div class="col-md-3">
+                <div class="col-md-2">
                     <label for="from_date" class="form-label">Replacement Date From</label>
                     <input type="date" name="from_date" id="from_date" class="form-control" value="{{ request('from_date') }}">     
                 </div>
 
                 {{-- Replacement Date To --}}
-                <div class="col-md-3">
+                <div class="col-md-2">
                     <label for="to_date" class="form-label">Replacement Date To</label>
                     <input type="date" name="to_date" id="to_date" class="form-control" value="{{ request('to_date') }}">     
                 </div>
@@ -186,6 +209,16 @@
                 emptyTable: "No asset replacement history found."
             }
         });
+    });
+
+    $(document).ready(function () {
+
+        $('#asset_model').select2({
+            placeholder: 'Search Asset Model',
+            allowClear: true,
+            width: '100%'
+        });
+
     });
 </script>
 

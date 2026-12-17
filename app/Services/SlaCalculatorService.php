@@ -78,12 +78,6 @@ class SlaCalculatorService
         $responseMinutes = null;
         
 
-        // if ($genAt && $attAt) {
-        //     $seconds         = max(0, $genAt->diffInSeconds($attAt, false));
-        //     $responseMinutes = $seconds / 60;
-        //     $responseText    = $this->formatDuration($seconds);
-        // }
-
         if ($genAt && $attAt) {
 
             $totalSeconds = max(0, $genAt->diffInSeconds($attAt, false));
