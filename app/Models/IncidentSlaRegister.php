@@ -11,7 +11,7 @@ class IncidentSlaRegister extends Model
     //
     public $table = 'incident_sla_registers';
     protected $fillable = ['incident_issue_register_id', 'response_time_minutes', 'resolution_time_minutes', 'response_sla_miss', 
-                            'resolution_sla_miss', 'response_penalty_amount', 'resolution_penalty_amount', 'calculated_at'];
+                            'resolution_sla_miss', 'penalty_amount', 'calculated_at'];
 
     protected $casts = [
         'response_sla_miss'     => 'boolean',

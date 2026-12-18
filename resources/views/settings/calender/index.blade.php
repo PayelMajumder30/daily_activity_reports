@@ -120,7 +120,7 @@
                                         <td>{{ $index + 1 }}</td>
                                         <td><strong>{{ $holiday->holiday_date->format('d/m/Y') }}</strong></td>
                                         <td>{{ $holiday->holiday_date->format('l') }}</td>
-                                        <td>{{ $holiday->title }}</td>
+                                        <td>{{ ucwords($holiday->title) }}</td>
                                         <td>
                                             <div class="form-check form-switch mb-0">
                                                 <input class="form-check-input toggle-holiday-switch" type="checkbox" role="switch" style="cursor: pointer; transform: scale(1.25);"                                                                                                   

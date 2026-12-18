@@ -60,6 +60,28 @@ class AssetIssueRegisterController extends Controller
                 $q->where('emp_id', 'LIKE', '%' . $request->emp_id . '%');
             });
         }  
+
+        // Search Asset Department
+        if ($request->filled('discipline_id')) {
+            try {
+                $disciplineId = decryptId($request->discipline_id);
+
+                $query->where('discipline_id', $disciplineId);
+            } catch (\Exception $e) {
+                $query->whereRaw('1 = 0');
+            }
+        }
+
+        // Search Asset Section
+        if ($request->filled('dept_section_id')) {
+            try {
+                $sectionId = decryptId($request->dept_section_id);
+
+                $query->where('dept_section_id', $sectionId);
+            } catch (\Exception $e) {
+                $query->whereRaw('1 = 0');
+            }
+        }
         
         /*
         | Search Custodian
@@ -148,7 +170,11 @@ class AssetIssueRegisterController extends Controller
         // $assetModels = AssetModel::where('status', 1)->orderBy('model_name')->get();    
         $assetModels = $assetModelsQuery->orderBy('model_name')->get();                 
         $custodians = Custodian::with(['designation', 'discipline', 'section', 'location'])->where('status', 1)->orderBy('custodian_name')->get();
-        return view('asset-issue-register.index', compact('issueRegisters', 'issueStatuses', 'custodians', 'assetTypes', 'assetModels', 'assetTypeId', 'assetModelId'));
+        $disciplines = Discipline::where('status', 1)->orderBy('name')->get();
+        $deptSections = DeptSection::where('status', 1)->orderBy('section_name')->get();
+    
+        return view('asset-issue-register.index', compact('issueRegisters', 'issueStatuses', 'custodians', 'assetTypes', 'assetModels', 'assetTypeId', 'assetModelId',
+                                                    'disciplines', 'deptSections'));
     }
 
 

@@ -35,8 +35,7 @@ class GenerateExistingIncidentSla extends Command
                             'resolution_time_minutes'   => $sla['resolution_time_minutes'],
                             'response_sla_miss'         => $sla['response_sla_miss'],
                             'resolution_sla_miss'       => $sla['resolution_sla_miss'],
-                            'response_penalty_amount'   => $sla['response_penalty_amount'],
-                            'resolution_penalty_amount' => $sla['resolution_penalty_amount'],
+                            'penalty_amount'            => $sla['penalty_amount'],
                             'calculated_at'             => now(),
                         ]
                     );

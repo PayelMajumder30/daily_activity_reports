@@ -72,6 +72,7 @@
                             <th>Resolution Time</th>
                             <th>Response Time SLA Miss</th>
                             <th>Resolution Time SLA Miss</th>
+                            <th>Penalty Amount</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -113,10 +114,13 @@
                                         <span class="badge bg-success">No</span>
                                     @endif
                                 </td>
+                                <td class="fw-bold">
+                                    ₹{{ number_format($row->slaRegister?->penalty_amount ?? 0, 2) }}
+                                </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="12" class="text-center text-muted py-4">
+                                <td colspan="13" class="text-center text-muted py-4">
                                     No closed incident calls found.
                                 </td>
                             </tr>

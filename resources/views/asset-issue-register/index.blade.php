@@ -68,9 +68,9 @@
         <div class="card-body">
 
             <form method="GET" action="{{ route('asset-issue-register.index') }}">
-                <div class="row">
+                <div class="row g-3">
                     {{-- Custodian --}}
-                    <div class="col-md-4">
+                    <div class="col-md-3">
                         <label class="form-label">
                             Custodian Name
                         </label>
@@ -80,7 +80,7 @@
 
                     {{-- Employee ID --}}
 
-                    <div class="col-md-4">
+                    <div class="col-md-3">
 
                         <label class="form-label">
                             Employee ID
@@ -89,10 +89,38 @@
                         <input type="text" name="emp_id" value="{{ request('emp_id') }}" class="form-control" placeholder="Employee ID">                   
                     </div>
 
+                      {{-- Asset Department --}}
+                    <div class="col-md-3">
+                        <label class="form-label">Asset Department</label>
+                        <select name="discipline_id" class="form-select">
+                            <option value="">All Departments</option>
+                            @foreach($disciplines as $department)
+                                <option value="{{ encryptId($department->id) }}"
+                                    {{ request('discipline_id') == encryptId($department->id) ? 'selected' : '' }}>
+                                    {{ $department->name }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    {{-- Asset Section --}}
+                    <div class="col-md-3">
+                        <label class="form-label">Asset Section</label>
+                        <select name="dept_section_id" class="form-select">
+                            <option value="">All Sections</option>
+                            @foreach($deptSections as $section)
+                                <option value="{{ encryptId($section->id) }}"
+                                    {{ request('dept_section_id') == encryptId($section->id) ? 'selected' : '' }}>
+                                    {{ $section->section_name }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+
 
                     {{-- Tag --}}
 
-                    <div class="col-md-4">
+                    <div class="col-md-3">
                         <label class="form-label">
                             Asset Tag
                         </label>
@@ -100,7 +128,7 @@
                     </div>
 
                     {{-- Asset Type --}}
-                    <div class="col-md-4">
+                    <div class="col-md-3">
                         <label class="form-label">Asset Type</label>
                         <select name="asset_type" class="form-select">         
                             <option value="">
@@ -116,7 +144,7 @@
                     </div>
 
                     {{-- Asset Model --}}
-                    <div class="col-md-4">
+                    <div class="col-md-3">
                         <label class="form-label">Asset Model</label>
                         <select name="asset_model" id="asset_model" class="form-select">         
                             <option value="">
@@ -133,7 +161,7 @@
 
                     {{-- Issue Status --}}
 
-                    <div class="col-md-4">
+                    <div class="col-md-3">
                         <label class="form-label">
                             Status
                         </label>
@@ -150,7 +178,7 @@
                         </select>
                     </div>
 
-                    <div class="mt-3">
+                    <div class="col-12 mt-3">
                         <button type="submit" class="btn btn-primary">                                                     
                             <i class="bi bi-search"></i>
                             Search

@@ -66,27 +66,28 @@ class SlaCalculatorService
         return $nonWorking;
     }
 
-    public function evaluate(IncidentIssueRegister $incident): array
-    {
+    
+    public function evaluate(IncidentIssueRegister $incident): array {
+
         $priority = $incident->priority_status ?? 'Medium';
         $genAt    = $incident->call_generated_at;
         $attAt    = $incident->call_attended_at;
         $cloAt    = $incident->call_closed_at;
 
-        // 1. Response Time (call_attended_at - call_generated_at)
+        // 1. Response Time
         $responseText    = '-';
         $responseMinutes = null;
-        
 
         if ($genAt && $attAt) {
 
             $totalSeconds = max(0, $genAt->diffInSeconds($attAt, false));
 
             // Exclude weekends and active holidays
-            $nonWorkingDays     = $this->countNonWorkingDaysBetween($genAt, $attAt);
-            $effectiveSeconds   = max(0, $totalSeconds - ($nonWorkingDays * 86400));
-            $responseMinutes    = $effectiveSeconds / 60;
-            $responseText       = $this->formatDuration($effectiveSeconds);
+            $nonWorkingDays   = $this->countNonWorkingDaysBetween($genAt, $attAt);
+            $effectiveSeconds = max(0, $totalSeconds - ($nonWorkingDays * 86400));
+
+            $responseMinutes = $effectiveSeconds / 60;
+            $responseText    = $this->formatDuration($effectiveSeconds);
         }
 
         $maxResponseMins = match ($priority) {
@@ -101,52 +102,90 @@ class SlaCalculatorService
             ? ($responseMinutes > $maxResponseMins)
             : false;
 
-        // 2. Resolution Time (call_closed_at - call_generated_at)
-        $resolutionText = '-';
-        $resolutionMiss = false;
+
+        // 2. Resolution Time
+        $resolutionText    = '-';
+        $resolutionMiss    = false;
         $resolutionMinutes = null;
 
         if ($genAt && $cloAt) {
+
             $totalSeconds = max(0, $genAt->diffInSeconds($cloAt, false));
 
             if ($priority === 'Low') {
-                // Low uses 7 normal calendar days (no business-day exclusion)
-                $resolutionText = $this->formatDuration($totalSeconds);
-                // $resolutionMiss = ($totalSeconds / 86400) > 7;
+
+                // Low uses normal calendar time
+                $resolutionText    = $this->formatDuration($totalSeconds);
                 $resolutionMinutes = $totalSeconds / 60;
+
             } else {
-                // Critical (1), High (2), Medium (3) use business days (excluding weekends & active holidays)
+
+                // Critical, High and Medium exclude weekends and active holidays
                 $nonWorkingDays   = $this->countNonWorkingDaysBetween($genAt, $cloAt);
                 $effectiveSeconds = max(0, $totalSeconds - ($nonWorkingDays * 86400));
 
-                $resolutionText = $this->formatDuration($effectiveSeconds);
+                $resolutionText    = $this->formatDuration($effectiveSeconds);
                 $resolutionMinutes = $effectiveSeconds / 60;
-
-                $maxBusinessDays = match ($priority) {
-                    'Critical' => 1,
-                    'High'     => 2,
-                    'Medium'   => 3,
-                    default    => 3,
-                };
-
-                $resolutionMiss = ($effectiveSeconds / 86400) > $maxBusinessDays;
             }
         }
 
+
+        // 3. Resolution SLA Limit
+        $maxResolutionMinutes = match ($priority) {
+            'Critical' => 1 * 1440,
+            'High'     => 2 * 1440,
+            'Medium'   => 3 * 1440,
+            'Low'      => 7 * 1440,
+            default    => 3 * 1440,
+        };
+
+        $resolutionMiss = $resolutionMinutes !== null ? ($resolutionMinutes > $maxResolutionMinutes) : false;
+            
+
+        // 4. Response Penalty Days
+        $responsePenaltyDays = 0;
+
+        if ($responseMiss && $responseMinutes !== null) {
+
+            $dailyMin = 24 * 60;
+            $slaExceedMin = $responseMinutes - $maxResponseMins;
+            $responsePenaltyDays = (int) ceil($slaExceedMin / $dailyMin);               
+            
+        }
+
+
+        // 5. Resolution Penalty Days
+        $resolutionPenaltyDays = 0;
+
+        if ($resolutionMiss && $resolutionMinutes !== null) {
+
+            $dailyMin = 24 * 60;
+
+            $slaExceedMin = $resolutionMinutes - $maxResolutionMinutes;
+            $resolutionPenaltyDays = (int) ceil($slaExceedMin / $dailyMin);
+                         
+        }
+
+
+        // 6. Final Penalty Amount
+        $penaltyDays = max($responsePenaltyDays, $resolutionPenaltyDays);
+        $penaltyAmount = $penaltyDays * 1500;
+
+
         return [
-            'response_time'             => $responseText,
-            'resolution_time'           => $resolutionText,
+            'response_time'           => $responseText,
+            'resolution_time'         => $resolutionText,
 
-            'response_time_minutes'     => $responseMinutes,
-            'resolution_time_minutes'   => $resolutionMinutes,
+            'response_time_minutes'   => $responseMinutes,
+            'resolution_time_minutes' => $resolutionMinutes,
 
-            'response_sla_miss'         => $responseMiss,
-            'resolution_sla_miss'       => $resolutionMiss,
+            'response_sla_miss'       => $responseMiss,
+            'resolution_sla_miss'     => $resolutionMiss,
 
-            'response_penalty_amount'   => 0,
-            'resolution_penalty_amount' => 0,
+            'penalty_amount'          => $penaltyAmount,
         ];
     }
+
 
     private function formatDuration(int $seconds): string
     {
