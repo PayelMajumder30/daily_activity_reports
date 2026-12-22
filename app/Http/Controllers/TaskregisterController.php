@@ -18,17 +18,17 @@ class TaskRegisterController extends Controller
         $openTasks = $this->taskQuery()
                             ->where('status', 'Open')
                             ->latest()
-                            ->paginate(2, ['*'], 'open_page');
+                            ->paginate(10, ['*'], 'open_page');
 
         $attendTasks = $this->taskQuery()
                             ->where('status', 'Attend')
                             ->latest()
-                            ->paginate(2, ['*'], 'attend_page');
+                            ->paginate(10, ['*'], 'attend_page');
 
         $closeTasks = $this->taskQuery()
                             ->where('status', 'Close')
                             ->latest()
-                            ->paginate(2, ['*'], 'close_page');
+                            ->paginate(10, ['*'], 'close_page');
 
         $engineers = $this->engineerQuery()->orderBy('name')->get();
 

@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\{IncidentIssueRegister, IncidentSlaRegister};
 use App\Services\SlaCalculatorService;
+use App\Exports\SlaRegisterExport;
+use Maatwebsite\Excel\Facades\Excel;
 use Illuminate\Http\Request;
 
 class SlaRegisterController extends Controller
@@ -14,6 +16,16 @@ class SlaRegisterController extends Controller
             
         if ($request->filled('priority')) {
             $query->where('priority_status', $request->input('priority'));
+        }
+
+        // Closing From Date
+        if ($request->filled('from_date')) {
+            $query->whereDate('call_closed_at', '>=', $request->from_date);
+        }
+
+        // Closing To Date
+        if ($request->filled('to_date')) {
+            $query->whereDate('call_closed_at', '<=', $request->to_date);
         }
 
         if ($request->filled('search')) {
@@ -58,6 +70,17 @@ class SlaRegisterController extends Controller
         }
 
         return implode(' ', $parts);
-    }   
+    } 
+    
+    public function export(Request $request) {
+        return Excel::download(
+            new SlaRegisterExport($request->only([
+                'search', 'priority', 'from_date', 'to_date',
+            ])),
+            'SLA_Register_' . now()->format('d-m-Y') . '.xlsx'
+        );
+    }
+
+
 
 }

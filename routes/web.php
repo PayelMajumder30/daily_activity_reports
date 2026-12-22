@@ -283,7 +283,8 @@ Route::middleware(['auth', 'prevent-back-history', 'user.status'])->group(functi
             Route::post('/bulk-transfer/store', [AssetTransferController::class, 'bulkTransferStore'])->name('bulk-transfer.store'); 
             Route::get('/bulk-transfer/sections', [AssetTransferController::class, 'bulkTransferSections'])->name('bulk-transfer.sections'); 
                 
-        
+            Route::get('/sections-by-department', [AssetIssueRegisterController::class, 'getSectionsByDepartment'])->name('sections-by-department');
+            
         });
 
         // Asset retained
@@ -295,7 +296,11 @@ Route::middleware(['auth', 'prevent-back-history', 'user.status'])->group(functi
         });
 
         // SLA register
-        Route::get('/sla-register', [SlaRegisterController::class, 'index'])->name('sla-register.index');
+        Route::prefix('sla-register')->name('sla-register.')->group(function(){
+            Route::get('/', [SlaRegisterController::class, 'index'])->name('index');
+            Route::get('/export', [SlaRegisterController::class, 'export'])->name('export');
+        });
+       
     });
 
      // Incident issue register

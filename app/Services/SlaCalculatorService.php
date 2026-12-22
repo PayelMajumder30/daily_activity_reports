@@ -239,4 +239,54 @@ class SlaCalculatorService
 
         return implode(' ', $parts);
     }
+
+
+    public function calculateWorkingSeconds(Carbon $start, Carbon $end, ?string $priority = null): int {
+        
+        if ($end->lte($start)) {
+            return 0;
+        }
+
+        // Low priority: count all calendar time.
+        if (strcasecmp($priority ?? '', 'Low') === 0) {
+            return $end->getTimestamp() - $start->getTimestamp();
+        }
+
+        $totalSeconds = $end->getTimestamp() - $start->getTimestamp();
+
+        $excludedSeconds = 0;
+
+        $currentDay = $start->copy()->startOfDay();
+        $lastDay = $end->copy()->startOfDay();
+
+        while ($currentDay->lte($lastDay)) {
+
+            // Exclude weekends and active holidays.
+            if ($this->isNonWorkingDay($currentDay)) {
+
+                $dayStart = $currentDay->copy()->startOfDay();
+                $dayEnd = $dayStart->copy()->addDay();
+
+                // Calculate only the overlapping portion of this day.
+                $overlapStart = $start->gt($dayStart)
+                    ? $start
+                    : $dayStart;
+
+                $overlapEnd = $end->lt($dayEnd)
+                    ? $end
+                    : $dayEnd;
+
+                if ($overlapEnd->gt($overlapStart)) {
+                    $excludedSeconds +=
+                        $overlapEnd->getTimestamp() -
+                        $overlapStart->getTimestamp();
+                }
+            }
+
+            $currentDay->addDay();
+        }
+
+        return max(0, $totalSeconds - $excludedSeconds);
+    }
+
 }

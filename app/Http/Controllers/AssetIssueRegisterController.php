@@ -52,23 +52,24 @@ class AssetIssueRegisterController extends Controller
             });
         }   
 
-        /*
-        | Search Employee ID
-        */
+        
+        // Search Employee ID        
         if ($request->filled('emp_id')) {
             $query->whereHas('custodian', function ($q) use ($request) {
                 $q->where('emp_id', 'LIKE', '%' . $request->emp_id . '%');
             });
         }  
 
-        // Search Asset Department
+        // Decrypt Asset Department ID (REPLACE your old Search Asset Department block with this)
+        $disciplineId = null;
+
         if ($request->filled('discipline_id')) {
             try {
                 $disciplineId = decryptId($request->discipline_id);
-
                 $query->where('discipline_id', $disciplineId);
             } catch (\Exception $e) {
                 $query->whereRaw('1 = 0');
+                $disciplineId = null;
             }
         }
 
@@ -171,7 +172,11 @@ class AssetIssueRegisterController extends Controller
         $assetModels = $assetModelsQuery->orderBy('model_name')->get();                 
         $custodians = Custodian::with(['designation', 'discipline', 'section', 'location'])->where('status', 1)->orderBy('custodian_name')->get();
         $disciplines = Discipline::where('status', 1)->orderBy('name')->get();
-        $deptSections = DeptSection::where('status', 1)->orderBy('section_name')->get();
+        // $deptSections = DeptSection::where('status', 1)->orderBy('section_name')->get();
+        $deptSections = collect();
+        if ($disciplineId) {
+            $deptSections = DeptSection::where('status', 1)->where('discipline_id', $disciplineId)->orderBy('section_name')->get();      
+        }
     
         return view('asset-issue-register.index', compact('issueRegisters', 'issueStatuses', 'custodians', 'assetTypes', 'assetModels', 'assetTypeId', 'assetModelId',
                                                     'disciplines', 'deptSections'));
@@ -1478,6 +1483,34 @@ class AssetIssueRegisterController extends Controller
             ], 422);
 
         }
+    }
+
+    public function getSectionsByDepartment(Request $request)
+    {
+        $encryptedDisciplineId = $request->query('discipline_id');
+
+        if (!$encryptedDisciplineId) {
+            return response()->json([]);
+        }
+
+        try {
+            $disciplineId = decryptId($encryptedDisciplineId);
+        } catch (\Exception $e) {
+            return response()->json([], 400);
+        }
+
+        $sections = DeptSection::where('status', 1)
+            ->where('discipline_id', $disciplineId)
+            ->orderBy('section_name')
+            ->get(['id', 'section_name'])
+            ->map(function ($section) {
+                return [
+                    'id'   => encryptId($section->id),
+                    'name' => $section->section_name,
+                ];
+            });
+
+        return response()->json($sections);
     }
 
 }

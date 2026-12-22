@@ -22,6 +22,7 @@
             </h6>
         </div>
     </div>
+
     {{-- Search Filter Card --}}
     <div class="card shadow-sm mb-4">
         <div class="card-header">
@@ -75,7 +76,7 @@
 
     {{-- Charts Row --}}
     <div class="row g-4">
-        <div class="col-lg-5">
+        <div class="col-lg-4">
             <div class="card shadow-sm h-100">
                 <div class="card-header">
                     <h5 class="mb-0">Status Distribution (Click slice to view)</h5>
@@ -86,7 +87,7 @@
             </div>
         </div>
 
-        <div class="col-lg-7">
+        <div class="col-lg-4">
             <div class="card shadow-sm h-100">
                 <div class="card-header">
                     <h5 class="mb-0">Engineer-wise Status (Click bar segment to view)</h5>
@@ -96,7 +97,25 @@
                 </div>
             </div>
         </div>
+
+            {{-- Engineer-wise Total Working Hours --}}
+        <div class="col-lg-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        Engineer-wise Total Working Hours
+                    </h5>
+                </div>
+
+                <div class="card-body">
+                    <div style="position: relative; height: 380px;">
+                        <canvas id="engineerWorkingHoursChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
+
 
     {{-- Shared Drill-Down Details Card --}}
     <div class="card shadow-sm mt-4 d-none" id="callDetailsCard">
@@ -148,6 +167,7 @@
         const openData     = @json($openByEngineer);
         const attendData   = @json($attendByEngineer);
         const closeData    = @json($closeByEngineer);
+        const workingHoursData = @json($totalHoursByEngineer);
 
         const statusColorMap = {
             'Open': '#ff6384',
@@ -288,6 +308,124 @@
                 }
             }
         });
+
+
+        // Engineer-wise Total Working Hours Chart
+
+        const workingHoursLabelPlugin = {
+            id: 'workingHoursLabels',
+
+            afterDatasetsDraw(chart) {
+                const ctx = chart.ctx;
+                const dataset = chart.data.datasets[0];
+
+                chart.getDatasetMeta(0).data.forEach((bar, index) => {
+
+                    const value = Number(dataset.data[index]);
+
+                    ctx.save();
+
+                    ctx.font = 'bold 12px Arial';
+                    ctx.fillStyle = '#343a40';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'bottom';
+
+                    ctx.fillText(
+                        value.toLocaleString(undefined, {
+                            maximumFractionDigits: 2
+                        }) + ' hrs',
+                        bar.x,
+                        bar.y - 6
+                    );
+
+                    ctx.restore();
+                });
+            }
+        };
+
+        new Chart(
+            document.getElementById('engineerWorkingHoursChart'),
+            {
+                type: 'bar',
+
+                data: {
+                    labels: engLabels,
+
+                    datasets: [{
+                        label: 'Total Working Hours',
+                        data: workingHoursData,
+
+                        backgroundColor: '#4682B4',
+                        borderColor: '#315f85',
+                        borderWidth: 1,
+
+                        borderRadius: 5,
+                        maxBarThickness: 65
+                    }]
+                },
+
+                plugins: [workingHoursLabelPlugin],
+
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+
+                    layout: {
+                        padding: {
+                            top: 25
+                        }
+                    },
+
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return 'Total Working Hours: ' +
+                                        Number(context.raw).toFixed(2) + ' hrs';
+                                }
+                            }
+                        }
+                    },
+
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Engineer Name',
+                                font: {
+                                    weight: 'bold'
+                                }
+                            }
+                        },
+
+                        y: {
+                            beginAtZero: true,
+
+                            title: {
+                                display: true,
+                                text: 'Total Working Hours',
+                                font: {
+                                    weight: 'bold'
+                                }
+                            },
+
+                            ticks: {
+                                precision: 0,
+
+                                callback: function(value) {
+                                    return value + ' hrs';
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        );
+
     });
 </script>
 @endpush

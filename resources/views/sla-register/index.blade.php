@@ -23,13 +23,14 @@
     <div class="card shadow-sm mb-4">
         <div class="card-body">
             <form method="GET" action="{{ route('sla-register.index') }}" class="row g-3 align-items-end">
-                <div class="col-md-5">
+                <div class="col-md-3">
                     <label for="search" class="form-label fw-semibold">Search (Call ID / Engineer / Category)</label>
                     <input type="text" id="search" name="search" class="form-control"
                            value="{{ request('search') }}" placeholder="Enter Call ID, Engineer, or Category">
                 </div>
 
-                <div class="col-md-3">
+                {{-- Call priority --}}
+                <div class="col-md-2">
                     <label for="priority" class="form-label fw-semibold">Call Priority</label>
                     <select id="priority" name="priority" class="form-select">
                         <option value="">All Priorities</option>
@@ -41,14 +42,33 @@
                     </select>
                 </div>
 
-                <div class="col-md-4 d-flex gap-2">
-                    <button type="submit" class="btn btn-primary w-100">
+                {{-- From Date --}}
+                <div class="col-md-2">
+                    <label for="from_date" class="form-label fw-semibold">Closing From Date</label>
+                    <input type="date" id="from_date" name="from_date" class="form-control" value="{{ request('from_date') }}">
+                </div>
+
+                {{-- To Date --}}
+                <div class="col-md-2">
+                    <label for="to_date" class="form-label fw-semibold">Closing To Date</label>
+                    <input type="date" id="to_date" name="to_date" class="form-control" value="{{ request('to_date') }}">
+                </div>
+
+                <div class="col-md-4 d-flex flex-wrap align-items-center gap-2">
+                    <button type="submit" class="btn btn-primary text-nowrap">
                         <i class="bi bi-search me-1"></i> Search
                     </button>
-                    <a href="{{ route('sla-register.index') }}" class="btn btn-secondary w-100">
+                    <a href="{{ route('sla-register.index') }}" class="btn btn-secondary text-nowrap">
                         Reset
                     </a>
+                    
+                    <a href="{{ route('sla-register.export', request()->query()) }}" class="btn btn-sm btn-success text-nowrap">                
+                        <i class="bi bi-file-earmark-excel me-1"></i>
+                        Export to Excel
+                    </a>
+                  
                 </div>
+               
             </form>
         </div>
     </div>

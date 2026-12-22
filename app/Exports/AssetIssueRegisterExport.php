@@ -168,6 +168,46 @@ class AssetIssueRegisterExport implements FromCollection, WithHeadings, ShouldAu
             );
         }
 
+        /*
+        |--------------------------------------------------------------------------
+        | Decrypt Asset Department ID
+        |--------------------------------------------------------------------------
+        */
+
+        $disciplineId = null;
+
+        if ($request->filled('discipline_id')) {
+            try {
+                $disciplineId = decryptId($request->discipline_id);
+                $query->where('discipline_id', $disciplineId);
+            } catch (\Exception $e) {
+                $query->whereRaw('1 = 0');
+                $disciplineId = null;
+            }
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Asset Section Filter
+        |--------------------------------------------------------------------------
+        */
+
+        if ($request->filled('dept_section_id')) {
+            try {
+                $sectionId = decryptId($request->dept_section_id);
+                $query->where('dept_section_id', $sectionId);
+
+                // Optional guard: if a department is also selected, ensure the section belongs to it
+                if ($disciplineId) {
+                    $query->whereHas('deptSection', function ($q) use ($disciplineId) {
+                        $q->where('discipline_id', $disciplineId);
+                    });
+                }
+            } catch (\Exception $e) {
+                $query->whereRaw('1 = 0');
+            }
+        }
+
         return $query->latest()->get()->map(function ($issue) {
             return [
                 'Tag No.'       => $issue->assetInventory->tag_no ?? 'N/A',

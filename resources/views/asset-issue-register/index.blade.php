@@ -89,14 +89,15 @@
                         <input type="text" name="emp_id" value="{{ request('emp_id') }}" class="form-control" placeholder="Employee ID">                   
                     </div>
 
-                      {{-- Asset Department --}}
+                    {{-- Asset Department --}}
                     <div class="col-md-3">
                         <label class="form-label">Asset Department</label>
-                        <select name="discipline_id" class="form-select">
+                        <select name="discipline_id" id="discipline_id" class="form-select">
                             <option value="">All Departments</option>
                             @foreach($disciplines as $department)
-                                <option value="{{ encryptId($department->id) }}"
-                                    {{ request('discipline_id') == encryptId($department->id) ? 'selected' : '' }}>
+                                @php $encId = encryptId($department->id); @endphp
+                                <option value="{{ $encId }}"
+                                    {{ request('discipline_id') == $encId ? 'selected' : '' }}>
                                     {{ $department->name }}
                                 </option>
                             @endforeach
@@ -106,11 +107,15 @@
                     {{-- Asset Section --}}
                     <div class="col-md-3">
                         <label class="form-label">Asset Section</label>
-                        <select name="dept_section_id" class="form-select">
-                            <option value="">All Sections</option>
+                        <select name="dept_section_id" id="dept_section_id" class="form-select"
+                            {{ request('discipline_id') ? '' : 'disabled' }}>
+                            <option value="">
+                                {{ request('discipline_id') ? 'All Sections' : 'Select Department First' }}
+                            </option>
                             @foreach($deptSections as $section)
-                                <option value="{{ encryptId($section->id) }}"
-                                    {{ request('dept_section_id') == encryptId($section->id) ? 'selected' : '' }}>
+                                @php $encSecId = encryptId($section->id); @endphp
+                                <option value="{{ $encSecId }}"
+                                    {{ request('dept_section_id') == $encSecId ? 'selected' : '' }}>
                                     {{ $section->section_name }}
                                 </option>
                             @endforeach
@@ -119,7 +124,6 @@
 
 
                     {{-- Tag --}}
-
                     <div class="col-md-3">
                         <label class="form-label">
                             Asset Tag
@@ -541,6 +545,63 @@
 </script>
 @endif
 <script>
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const deptSelect = document.getElementById('discipline_id');
+        const sectionSelect = document.getElementById('dept_section_id');
+        const selectedSection = "{{ request('dept_section_id') }}";
+        const sectionsUrl = "{{ route('asset-issue-register.sections-by-department') }}";
+
+        async function loadSections(departmentId, preselectValue = '') {
+            sectionSelect.innerHTML = '';
+
+            if (!departmentId) {
+                sectionSelect.disabled = true;
+                sectionSelect.innerHTML = '<option value="">Select Department First</option>';
+                return;
+            }
+
+            sectionSelect.disabled = true;
+            sectionSelect.innerHTML = '<option value="">Loading sections...</option>';
+
+            try {
+                const response = await fetch(`${sectionsUrl}?discipline_id=${encodeURIComponent(departmentId)}`, {
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                });
+
+                if (!response.ok) throw new Error('Failed to load sections');
+
+                const sections = await response.json();
+
+                sectionSelect.innerHTML = '<option value="">All Sections</option>';
+                sections.forEach(sec => {
+                    const option = document.createElement('option');
+                    option.value = sec.id;
+                    option.textContent = sec.name;
+                    if (preselectValue && preselectValue === sec.id) {
+                        option.selected = true;
+                    }
+                    sectionSelect.appendChild(option);
+                });
+
+                sectionSelect.disabled = false;
+            } catch (err) {
+                sectionSelect.innerHTML = '<option value="">Unable to load sections</option>';
+                sectionSelect.disabled = true;
+            }
+        }
+
+        deptSelect.addEventListener('change', function () {
+            loadSections(this.value, '');
+        });
+
+        // If page loaded with a department selected (e.g. browser back/autofill), ensure sync
+        if (deptSelect.value && sectionSelect.options.length <= 1) {
+            loadSections(deptSelect.value, selectedSection);
+        }
+    });
+
+
     $(document).ready(function () {
         $('#asset_model').select2({
             placeholder: 'All Asset Models',
