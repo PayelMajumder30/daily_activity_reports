@@ -12,10 +12,21 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware) {
         //
-        // $middleware->alias([
-        //     'role' => \App\Http\Middleware\RoleMiddleware::class,
-        // ]);
+        $middleware->alias([
+            'role' => \App\Http\Middleware\RoleMiddleware::class,
+            'prevent-back-history'  => \App\Http\Middleware\PreventBackHistory::class,
+            'user.status'   => \App\Http\Middleware\CheckUserStatus::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //
+        $exceptions->render(function (TokenMismatchException $e, Request $request) {
+            if ($request->expectsJson()) {
+                return response()->json(['message' => 'Session expired. Please log in again.'], 419);
+            }
+
+            return redirect()
+                ->route('login')
+                ->withErrors(['name' => 'Your session has expired due to inactivity. Please log in again.']);
+        });
     })->create();

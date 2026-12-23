@@ -1,0 +1,191 @@
+.activity-details {
+    width: 500px;
+    max-width: 500px;
+    white-space: normal;
+    word-wrap: break-word;
+}
+
+#complaintTable th:nth-child(4),
+#complaintTable td:nth-child(4) {
+    width: 90px !important;
+    max-width: 90px !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+
+.login-page {
+    margin: 0;
+    min-height: 100vh;
+    background: linear-gradient(rgba(15, 23, 42, 0.45), rgba(15, 23, 42, 0.55)),
+                url('../images/login.jpg') no-repeat center center fixed;
+    background-size: cover;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.login-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 20px;
+}
+
+/* Frosted Glass Card */
+.login-card {
+    width: 100%;
+    max-width: 400px;
+    margin-top: 169px;
+    padding: 40px 35px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+}
+
+/* Pill-shaped Transparent Inputs */
+.glass-input {
+    background: rgba(255, 255, 255, 0.08) !important;
+    border: 1px solid rgba(255, 255, 255, 0.45) !important;
+    border-radius: 50px !important;
+    color: #ffffff !important;
+    padding: 12px 45px 12px 20px !important;
+    font-size: 0.95rem;
+    transition: all 0.2s ease;
+}
+
+.glass-input::placeholder {
+    color: rgba(255, 255, 255, 0.8);
+}
+
+.glass-input:focus {
+    background: rgba(255, 255, 255, 0.16) !important;
+    border-color: #ffffff !important;
+    box-shadow: 0 0 0 0.2rem rgba(255, 255, 255, 0.18) !important;
+}
+
+/* Fix browser autofill background turning white/yellow */
+.glass-input:-webkit-autofill,
+.glass-input:-webkit-autofill:hover,
+.glass-input:-webkit-autofill:focus {
+    -webkit-text-fill-color: #ffffff;
+    -webkit-box-shadow: 0 0 0px 1000px rgba(30, 41, 59, 0.75) inset;
+    transition: background-color 5000s ease-in-out 0s;
+}
+
+/* Right-side Input Icons */
+.input-icon,
+.btn-icon-toggle {
+    position: absolute;
+    right: 18px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #ffffff;
+    font-size: 1.05rem;
+    pointer-events: none;
+}
+
+.btn-icon-toggle {
+    background: transparent;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn-icon-toggle:hover {
+    opacity: 0.8;
+}
+
+/* Checkbox & Links */
+.glass-checkbox {
+    background-color: rgba(255, 255, 255, 0.2);
+    border-color: rgba(255, 255, 255, 0.6);
+    cursor: pointer;
+}
+
+.glass-checkbox:checked {
+    background-color: #ffffff;
+    border-color: #ffffff;
+}
+
+.hover-underline:hover {
+    text-decoration: underline !important;
+}
+
+.glass-input-group {
+    background: rgba(255, 255, 255, 0.08) !important;
+    border: 1px solid rgba(255, 255, 255, 0.45) !important;
+    border-right: none !important;
+    border-radius: 50px 0 0 50px !important;
+    color: #ffffff !important;
+    padding: 12px 14px 12px 20px !important;
+    font-size: 0.95rem;
+}
+
+.glass-input-group::placeholder {
+    color: rgba(255, 255, 255, 0.8);
+}
+
+.glass-input-group:focus {
+    background: rgba(255, 255, 255, 0.16) !important;
+    border-color: #ffffff !important;
+    box-shadow: none !important;
+}
+
+.btn-glass-toggle {
+    background: rgba(255, 255, 255, 0.12) !important;
+    border: 1px solid rgba(255, 255, 255, 0.45) !important;
+    border-left: none !important;
+    border-radius: 0 50px 50px 0 !important;
+    color: #ffffff !important;
+    padding: 0 18px !important;
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.btn-glass-toggle:hover {
+    background: rgba(255, 255, 255, 0.22) !important;
+    color: #ffffff !important;
+}
+/* White Pill Login Button */
+.btn-glass-submit {
+    background-color: #ffffff;
+    color: #1e293b;
+    border: none;
+    border-radius: 50px;
+    padding: 12px;
+    font-size: 1rem;
+    transition: all 0.2s ease;
+}
+
+.btn-glass-submit:hover {
+    background-color: #f1f5f9;
+    color: #0f172a;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+/* Mobile adjustments */
+@media (max-width: 576px) {
+    .login-card {
+        padding: 30px 22px;
+    }
+}
+
+@font-face {
+    font-family: "bootstrap-icons";
+    src: url("./fonts/bootstrap-icons.woff2") format("woff2"),
+         url("./fonts/bootstrap-icons.woff") format("woff");
+    font-weight: normal;
+    font-style: normal;
+}
+
+/*  */
