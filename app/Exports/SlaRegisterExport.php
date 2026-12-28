@@ -35,7 +35,7 @@ class SlaRegisterExport implements FromQuery, WithHeadings, WithMapping, ShouldA
             $query->whereDate('call_closed_at', '<=', $this->filters['to_date']);
         }
 
-         // Search filter
+        // Search filter
         if (!empty($this->filters['search'])) {
             $search = trim($this->filters['search']);
 
@@ -47,6 +47,20 @@ class SlaRegisterExport implements FromQuery, WithHeadings, WithMapping, ShouldA
                     ->orWhereHas('category', function ($c) use ($search) {
                         $c->where('title', 'like', "%{$search}%");
                     });
+            });
+        }
+
+        // Response Time SLA Miss Filter
+        if(isset($this->filters['response_sla_miss']) && $this->filters['response_sla_miss'] !== '') {
+            $query->whereHas('slaRegister', function ($q) {
+                $q->where('response_sla_miss', $this->filters['response_sla_miss'] == 'yes' ? 1 : 0);
+            });
+        }
+
+        // Resolution Time SLA Miss Filter
+        if(isset($this->filters['resolution_sla_miss']) && $this->filters['resolution_sla_miss'] !== '') {
+            $query->whereHas('slaRegister', function ($q) {
+                $q->where('resolution_sla_miss', $this->filters['resolution_sla_miss'] == 'yes' ? 1 : 0);
             });
         }
 

@@ -73,6 +73,7 @@
             </form>
         </div>
     </div>
+    
 
     {{-- Charts Row --}}
     <div class="row g-4">
@@ -98,7 +99,7 @@
             </div>
         </div>
 
-            {{-- Engineer-wise Total Working Hours --}}
+        {{-- Engineer-wise Total Working Hours --}}
         <div class="col-lg-4">
             <div class="card shadow-sm h-100">
                 <div class="card-header">
@@ -355,8 +356,8 @@
                         label: 'Total Working Hours',
                         data: workingHoursData,
 
-                        backgroundColor: '#4682B4',
-                        borderColor: '#315f85',
+                        backgroundColor: '#FFAE42',
+                        borderColor: '#FBD5AB',
                         borderWidth: 1,
 
                         borderRadius: 5,

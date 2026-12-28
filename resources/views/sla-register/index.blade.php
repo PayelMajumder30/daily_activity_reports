@@ -23,7 +23,7 @@
     <div class="card shadow-sm mb-4">
         <div class="card-body">
             <form method="GET" action="{{ route('sla-register.index') }}" class="row g-3 align-items-end">
-                <div class="col-md-3">
+                <div class="col-md-2">
                     <label for="search" class="form-label fw-semibold">Search (Call ID / Engineer / Category)</label>
                     <input type="text" id="search" name="search" class="form-control"
                            value="{{ request('search') }}" placeholder="Enter Call ID, Engineer, or Category">
@@ -52,6 +52,36 @@
                 <div class="col-md-2">
                     <label for="to_date" class="form-label fw-semibold">Closing To Date</label>
                     <input type="date" id="to_date" name="to_date" class="form-control" value="{{ request('to_date') }}">
+                </div>
+
+                <div class="col-md-2">
+                    <label for="response_sla_miss" class="form-label fw-semibold">
+                        Response Time SLA Miss
+                    </label>
+                    <select name="response_sla_miss" id="response_sla_miss" class="form-select">
+                        <option value="">All</option>
+                        <option value="yes" {{ request('response_sla_miss') === 'yes' ? 'selected' : '' }}>
+                            Yes
+                        </option>
+                        <option value="no" {{ request('response_sla_miss') === 'no' ? 'selected' : '' }}>
+                            No
+                        </option>
+                    </select>
+                </div>
+
+                <div class="col-md-2">
+                    <label for="resolution_sla_miss" class="form-label fw-semibold">
+                        Resolution Time SLA Miss
+                    </label>
+                    <select name="resolution_sla_miss" id="resolution_sla_miss" class="form-select">
+                        <option value="">All</option>
+                        <option value="yes" {{ request('resolution_sla_miss') === 'yes' ? 'selected' : '' }}>
+                            Yes
+                        </option>
+                        <option value="no" {{ request('resolution_sla_miss') === 'no' ? 'selected' : '' }}>
+                            No
+                        </option>
+                    </select>
                 </div>
 
                 <div class="col-md-4 d-flex flex-wrap align-items-center gap-2">

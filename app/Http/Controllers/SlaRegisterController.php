@@ -7,6 +7,7 @@ use App\Services\SlaCalculatorService;
 use App\Exports\SlaRegisterExport;
 use Maatwebsite\Excel\Facades\Excel;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class SlaRegisterController extends Controller
 {
@@ -35,6 +36,26 @@ class SlaRegisterController extends Controller
                 $q->where ('call_id', 'like', "%{$search}%")
                     ->orWhereHas('supportUser', fn ($u) => $u->where('name', 'like', "%{$search}%"))
                     ->orWhereHas('category', fn ($c) => $c->where('title', 'like', "%{$search}%"));
+            });
+        }
+
+        // Response Time SLA Miss Filter
+        if($request->filled('response_sla_miss')) {
+            $query->whereExists(function ($q) use ($request) {
+                $q->select(DB::raw(1))
+                    ->from('incident_sla_registers')
+                    ->whereColumn('incident_sla_registers.incident_issue_register_id', 'incident_issue_registers.id')
+                    ->where('incident_sla_registers.response_sla_miss', $request->response_sla_miss === 'yes' ? 1 : 0);
+            });
+        }
+
+        // Resolution Time SLA Miss Filter
+        if ($request->filled('resolution_sla_miss')) {
+            $query->whereExists(function ($q) use ($request) {
+                $q->select(DB::raw(1))
+                    ->from('incident_sla_registers')
+                    ->whereColumn('incident_sla_registers.incident_issue_register_id', 'incident_issue_registers.id')
+                    ->where('incident_sla_registers.resolution_sla_miss', $request->resolution_sla_miss === 'yes' ? 1 : 0);
             });
         }
 
@@ -75,7 +96,7 @@ class SlaRegisterController extends Controller
     public function export(Request $request) {
         return Excel::download(
             new SlaRegisterExport($request->only([
-                'search', 'priority', 'from_date', 'to_date',
+                'search', 'priority', 'from_date', 'to_date', 'response_sla_miss', 'resolution_sla_miss'
             ])),
             'SLA_Register_' . now()->format('d-m-Y') . '.xlsx'
         );

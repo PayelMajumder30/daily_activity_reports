@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Holiday;
 use App\Models\IncidentIssueRegister;
 use App\Models\WeekendRule;
+use Illuminate\Support\Collection;
 use Carbon\Carbon;
 use Carbon\CarbonPeriod;
 
@@ -243,6 +244,10 @@ class SlaCalculatorService
 
     public function calculateWorkingSeconds(Carbon $start, Carbon $end, ?string $priority = null): int {
         
+        // Ignore seconds and microseconds.
+        $start = $start->copy()->startOfMinute();
+        $end   = $end->copy()->startOfMinute();
+
         if ($end->lte($start)) {
             return 0;
         }
@@ -268,18 +273,11 @@ class SlaCalculatorService
                 $dayEnd = $dayStart->copy()->addDay();
 
                 // Calculate only the overlapping portion of this day.
-                $overlapStart = $start->gt($dayStart)
-                    ? $start
-                    : $dayStart;
-
-                $overlapEnd = $end->lt($dayEnd)
-                    ? $end
-                    : $dayEnd;
+                $overlapStart = $start->gt($dayStart) ? $start : $dayStart;
+                $overlapEnd = $end->lt($dayEnd) ? $end : $dayEnd;                             
 
                 if ($overlapEnd->gt($overlapStart)) {
-                    $excludedSeconds +=
-                        $overlapEnd->getTimestamp() -
-                        $overlapStart->getTimestamp();
+                    $excludedSeconds += $overlapEnd->getTimestamp() - $overlapStart->getTimestamp();                  
                 }
             }
 
@@ -288,5 +286,136 @@ class SlaCalculatorService
 
         return max(0, $totalSeconds - $excludedSeconds);
     }
+
+
+    /**
+     * Calculate actual working seconds for an engineer.
+     * Overlapping calls are counted only once.
+     *
+     * @param Collection $calls Incident + Task records
+     * @param Carbon|null $rangeStart Inclusive date-range start
+     * @param Carbon|null $rangeEnd Exclusive date-range end
+     */
+    public function calculateActualWorkingSeconds(Collection $calls,?Carbon $rangeStart = null,?Carbon $rangeEnd = null): int {
+
+        if ($calls->isEmpty()) {
+            return 0;
+        }
+
+        $now = now();
+
+        // Prepare valid attendance intervals.
+        $intervals = [];
+
+        foreach ($calls as $call) {
+
+            if (!$call->call_attended_at) {
+                continue;
+            }
+
+            // $attendTime = $call->call_attended_at->copy();
+            $attendTime = Carbon::parse($call->call_attended_at);
+
+            // Closed call: use actual closing time.
+            // Open call: use current time or selected range end.
+            if ($call->call_closed_at) {
+                // $closeTime = $call->call_closed_at->copy();
+                $closeTime = Carbon::parse($call->call_closed_at);
+            } else {
+                $closeTime = $rangeEnd
+                    ? $rangeEnd->copy()
+                    : $now->copy();
+
+                // An open call cannot extend beyond current time.
+                if ($closeTime->gt($now)) {
+                    $closeTime = $now->copy();
+                }
+            }
+
+            // Apply selected date-range boundaries.
+            if ($rangeStart && $attendTime->lt($rangeStart)) {
+                $attendTime = $rangeStart->copy();
+            }
+
+            if ($rangeEnd && $closeTime->gt($rangeEnd)) {
+                $closeTime = $rangeEnd->copy();
+            }
+
+            if ($closeTime->lte($attendTime)) {
+                continue;
+            }
+
+            $intervals[] = [
+                'start'    => $attendTime,
+                'end'      => $closeTime,
+                'priority' => $call->priority_status ?? 'Medium',
+            ];
+        }
+
+        if (empty($intervals)) {
+            return 0;
+        }
+
+        // Step 1: Sort by attendance time (ascending).
+        usort($intervals, function ($a, $b) {
+            return $a['start']->getTimestamp()
+                <=> $b['start']->getTimestamp();
+        });
+
+        $totalWorkingSeconds = 0;
+        $coveredUntil = null;
+
+        // Step 2: Check overlapping calls.
+        foreach ($intervals as $interval) {
+
+            $currentAttend = $interval['start'];
+            $currentClose  = $interval['end'];
+            $priority      = $interval['priority'];
+
+            // First call.
+            if ($coveredUntil === null) {
+
+                $totalWorkingSeconds += $this->calculateWorkingSeconds(
+                    $currentAttend,
+                    $currentClose,
+                    $priority
+                );
+
+                $coveredUntil = $currentClose->copy();
+
+                continue;
+            }
+
+            // Step 3: Overlapping call.
+            if ($currentAttend->lte($coveredUntil)) {
+
+                // Count only the additional time beyond previous closing time.
+                if ($currentClose->gt($coveredUntil)) {
+
+                    $totalWorkingSeconds += $this->calculateWorkingSeconds(
+                        $coveredUntil,
+                        $currentClose,
+                        $priority
+                    );
+
+                    $coveredUntil = $currentClose->copy();
+                }
+
+            } else {
+
+                // Step 4: No overlap. Count complete duration.
+                $totalWorkingSeconds += $this->calculateWorkingSeconds(
+                    $currentAttend,
+                    $currentClose,
+                    $priority
+                );
+
+                $coveredUntil = $currentClose->copy();
+            }
+        }
+
+        return $totalWorkingSeconds;
+    }
+
 
 }
